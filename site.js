@@ -517,6 +517,8 @@ html.has-fbar body{padding-bottom:72px}
         clearTimeout(st.timer);
         tracks.forEach(function(o){if(o!==st&&o.playing&&o.widget){o.userPaused=true;o.widget.pause();}});
         st.playing=true;cardClass(st);setFallback(st,false);setLabel(st);showBar(st);
+        /* tell the page the set started (a video playing with sound gets muted) */
+        try{document.dispatchEvent(new CustomEvent('holo:play'));}catch(e){}
       });
       W.bind(SC.Widget.Events.PAUSE,function(){
         if(st.warming) return;

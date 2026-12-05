@@ -735,6 +735,11 @@ P.on(window,'message', function(e){
   if(d.event === 'ready' && f) vimeoListen(f);
   if(d.event === 'volumechange' && d.data && d.data.volume > 0) HOLO.player.pauseAll();
 });
+/* The set starts again while the video plays: the video goes silent */
+P.on(document,'holo:play', function(){
+  const f = heroThumb.querySelector('.hero-player');
+  if(f) try{ f.contentWindow.postMessage(JSON.stringify({method:'setVolume',value:0}),'https://player.vimeo.com'); }catch(e){}
+});
 
 });
 </script>

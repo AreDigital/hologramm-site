@@ -1372,6 +1372,10 @@ P.on(window,'message', function(e){
   if(d.event === 'ready') vimeoListen();
   if(d.event === 'volumechange' && d.data && d.data.volume > 0) HOLO.player.pauseAll();
 });
+/* The set starts again while a video plays with sound: the video goes silent */
+P.on(document,'holo:play', function(){
+  if(vModal.classList.contains('open')) try{ vModalFrame.contentWindow.postMessage(JSON.stringify({method:'setVolume',value:0}),'https://player.vimeo.com'); }catch(e){}
+});
 function openVisual(url){
   const src = vimeoEmbed(url);
   if(!src) return;

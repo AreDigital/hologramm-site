@@ -489,8 +489,14 @@ html.has-fbar body{padding-bottom:72px}
       st.warming=false;st.userPaused=false;st.retries=0;st.startedAt=Date.now();
       try{document.dispatchEvent(new CustomEvent('holo:play'));}catch(e){}
       st.widget.play();
-      clearTimeout(st.timer);
-      st.timer=setTimeout(function(){if(!st.playing)setFallback(st,true);},1500);
+      clearTimeout(st.timer);clearTimeout(st.retryT1);clearTimeout(st.retryT2);
+      /* iPhone: Safari sometimes ignores the very first play after opening the page (a second tap always works).
+         If nothing has started after 1 s, we "tap again" by ourselves, twice at most. */
+      if(IOS){
+        const again=function(){if(!st.playing&&!st.userPaused)st.widget.play();};
+        st.retryT1=setTimeout(again,1000);st.retryT2=setTimeout(again,2000);
+      }
+      st.timer=setTimeout(function(){if(!st.playing)setFallback(st,true);},IOS?3000:1500);
     }
 
     function loadWaveform(st,sound){
@@ -518,6 +524,7 @@ html.has-fbar body{padding-bottom:72px}
         if(st.warming){W.pause();return;}
         clearTimeout(st.timer);
         tracks.forEach(function(o){if(o!==st&&o.playing&&o.widget){o.userPaused=true;o.widget.pause();}});
+        clearTimeout(st.retryT1);clearTimeout(st.retryT2);
         st.playing=true;cardClass(st);setFallback(st,false);setLabel(st);showBar(st);
         /* tell the page the set started (a video playing with sound gets muted) */
         try{document.dispatchEvent(new CustomEvent('holo:play'));}catch(e){}

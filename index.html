@@ -577,6 +577,30 @@ nav.nav-hidden {
 .scp-frame{position:absolute;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
 .scp.fallback .scp-frame{position:static;grid-column:1 / -1;grid-row:3;width:100%;height:166px;opacity:1;pointer-events:auto;margin-top:12px}
 
+/* Fixed bottom bar: keeps the set under control while browsing the page */
+#fbar{position:fixed;left:0;right:0;bottom:0;z-index:150;background:rgba(3,10,13,.96);border-top:1px solid var(--border);box-shadow:0 -8px 30px rgba(0,0,0,.6);transform:translateY(110%);visibility:hidden;transition:transform .35s ease,visibility 0s linear .35s}
+#fbar.show{transform:none;visibility:visible;transition:transform .35s ease}
+html.has-fbar body{padding-bottom:72px}
+#fbar .fb-in{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto;padding:10px 16px;height:68px;box-sizing:border-box}
+#fbar .fb-cover{width:46px;height:46px;flex:0 0 46px;object-fit:cover;display:block;background:#07151a}
+#fbar .fb-info{min-width:0;flex:0 1 230px}
+#fbar .fb-artist{font-size:11px;color:rgba(238,245,247,.55)}
+#fbar .fb-title{font-size:14px;color:#eef5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#fbar .fb-time{display:none;font-size:10px;color:rgba(238,245,247,.6);margin-top:3px}
+#fbar .fb-play{flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#00c8e6;box-shadow:0 0 12px rgba(0,229,255,.35);position:relative;cursor:none}
+#fbar .fb-play::before{content:"";position:absolute;left:16px;top:11px;border-left:13px solid #031014;border-top:9px solid transparent;border-bottom:9px solid transparent}
+#fbar.playing .fb-play::before{left:14px;top:11px;width:4px;height:18px;border:0;background:#031014;box-shadow:8px 0 0 #031014}
+#fbar .fb-wavebox{flex:1;display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(238,245,247,.7);min-width:0}
+#fbar .fb-wave{flex:1;height:40px;min-width:0}
+#fbar .fb-wave canvas{width:100%;height:100%;display:block;cursor:none}
+#fbar .fb-sc{font-size:10px;letter-spacing:.12em;color:rgba(238,245,247,.6);text-decoration:none;white-space:nowrap;cursor:none}
+#fbar .fb-sc:hover{color:var(--cyan)}
+#fbar .fb-x{flex:0 0 32px;height:32px;padding:0;border:1px solid var(--border);background:transparent;color:#bfeaf2;font-size:16px;line-height:1;cursor:none}
+#fbar .fb-x:hover{background:var(--cyan);color:var(--bg)}
+#fbar .fb-line{display:none;position:absolute;left:0;right:0;top:-1px;height:14px}
+#fbar .fb-line::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(238,245,247,.18)}
+#fbar .fb-line i{position:absolute;left:0;top:0;height:3px;width:0;background:var(--cyan)}
+
 /* ══════════════════════════════════════
    04 — VISUAL
 ══════════════════════════════════════ */
@@ -758,6 +782,17 @@ nav.nav-hidden {
   .scp-panel{top:auto;bottom:100%;margin:0 0 6px;left:0;right:auto}
   .scp-wave{grid-column:1 / -1;grid-row:2;height:66px;margin-top:10px}
   .scp-badge{top:31px}
+  html.has-fbar body{padding-bottom:66px}
+  #fbar .fb-in{height:auto;min-height:58px;padding:9px 10px;gap:10px}
+  #fbar .fb-cover{width:40px;height:40px;flex-basis:40px}
+  #fbar .fb-info{flex:1 1 0}
+  #fbar .fb-artist,#fbar .fb-wavebox,#fbar .fb-sc{display:none}
+  #fbar .fb-title{font-size:13px;margin-top:0}
+  #fbar .fb-time{display:block}
+  #fbar .fb-play{flex-basis:38px;width:38px;height:38px}
+  #fbar .fb-play::before{left:15px;top:10px}
+  #fbar.playing .fb-play::before{left:13px;top:11px}
+  #fbar .fb-line{display:block}
 
   /* Visual carousel — hide arrows, show 2 cols */
   .signals-grid { grid-template-columns:1fr 1fr; padding:0; }
@@ -1414,8 +1449,21 @@ function vimeoEmbed(url){
   if(!m) return null;
   const h = m[2] || (url.match(/[?&]h=([a-z0-9]+)/i) || [])[1];
   return 'https://player.vimeo.com/video/' + m[1] +
-         '?autoplay=1&muted=1&color=00e5ff&title=0&byline=0&portrait=0' + (h ? '&h=' + h : '');
+         '?api=1&autoplay=1&muted=1&color=00e5ff&title=0&byline=0&portrait=0' + (h ? '&h=' + h : '');
 }
+/* The loops are muted. If a visitor turns a video's sound on, the music set pauses; if the video has no sound, the set keeps playing. */
+function vimeoListen(){
+  try{ vModalFrame.contentWindow.postMessage(JSON.stringify({method:'addEventListener',value:'volumechange'}),'https://player.vimeo.com'); }catch(e){}
+}
+vModalFrame.addEventListener('load', vimeoListen);
+window.addEventListener('message', function(e){
+  if(e.origin !== 'https://player.vimeo.com') return;
+  let d = e.data;
+  if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(x){ return; } }
+  if(!d) return;
+  if(d.event === 'ready') vimeoListen();
+  if(d.event === 'volumechange' && d.data && d.data.volume > 0 && window.scPauseAll) window.scPauseAll();
+});
 function openVisual(url){
   const src = vimeoEmbed(url);
   if(!src) return;
@@ -1620,6 +1668,21 @@ navLinks.querySelectorAll('a').forEach(a=>{
 });
 
 </script>
+<div id="fbar" aria-label="Player">
+  <div class="fb-line"><i></i></div>
+  <div class="fb-in">
+    <img class="fb-cover" alt="" onerror="this.style.visibility='hidden'">
+    <div class="fb-info">
+      <div class="fb-artist">Hologramm</div>
+      <div class="fb-title"></div>
+      <div class="fb-time"></div>
+    </div>
+    <button type="button" class="fb-play" aria-label="Play"></button>
+    <div class="fb-wavebox"><span class="fb-cur">0:00</span><div class="fb-wave"><canvas></canvas></div><span class="fb-tot">--:--</span></div>
+    <a class="fb-sc" href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener">&#9729; SOUNDCLOUD &#8599;</a>
+    <button type="button" class="fb-x" aria-label="Close">&times;</button>
+  </div>
+</div>
 <script>
 /* Dark SoundCloud-style players: our own interface, audio from the official SoundCloud widget (hidden). */
 (function(){
@@ -1659,8 +1722,72 @@ navLinks.querySelectorAll('a').forEach(a=>{
       const bwid=st.cur.offsetWidth||40;
       st.cur.style.left=Math.max(bwid,Math.min(w-st.tot.offsetWidth-2,st.progress*w))+'px';
     } else st.cur.style.display='none';
+    if(st===current)drawBar();
   }
-  function redraw(){states.forEach(draw);}
+  function redraw(){states.forEach(draw);drawBar();}
+
+  /* ── fixed bottom bar ── */
+  const bar=document.getElementById('fbar');
+  const fb={cover:bar.querySelector('.fb-cover'),title:bar.querySelector('.fb-title'),time:bar.querySelector('.fb-time'),
+    play:bar.querySelector('.fb-play'),cur:bar.querySelector('.fb-cur'),tot:bar.querySelector('.fb-tot'),
+    canvas:bar.querySelector('canvas'),line:bar.querySelector('.fb-line'),lineFill:bar.querySelector('.fb-line i'),x:bar.querySelector('.fb-x')};
+  let current=null;
+  function paintBar(c,st){
+    const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+    const dpr=window.devicePixelRatio||1;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+    const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    const step=3,bw=2,n=Math.max(10,Math.floor((w+1)/step)),topH=Math.round(h*.62),S=st.samples.length;
+    for(let i=0;i<n;i++){
+      const a=Math.floor(i*S/n),b=Math.max(a+1,Math.floor((i+1)*S/n));
+      let sum=0;for(let k=a;k<b;k++)sum+=st.samples[k];
+      const bh=Math.max(2,Math.round(Math.min(1,sum/(b-a))*topH)),x=i*step;
+      g.fillStyle=((i+.5)/n<=st.progress)?CYAN:IDLE;
+      g.globalAlpha=1;g.fillRect(x,topH-bh,bw,bh);
+      g.globalAlpha=.38;g.fillRect(x,topH+1,bw,Math.min(h-topH-1,Math.round(bh*.58)));
+    }
+    g.globalAlpha=1;
+  }
+  function drawBar(){
+    if(!current||!bar.classList.contains('show'))return;
+    const st=current;
+    bar.classList.toggle('playing',st.playing);
+    const cur=fmt(st.progress*st.duration),tot=st.duration?fmt(st.duration):'--:--';
+    fb.cur.textContent=cur;fb.tot.textContent=tot;fb.time.textContent=cur+' / '+tot;
+    fb.lineFill.style.width=(st.progress*100)+'%';
+    paintBar(fb.canvas,st);
+  }
+  function showBar(st){
+    current=st;
+    const img=st.card.querySelector('.scp-art img');
+    fb.cover.style.visibility='visible';fb.cover.src=img?img.getAttribute('src'):'';
+    fb.title.textContent=st.title;
+    bar.classList.add('show');document.documentElement.classList.add('has-fbar');
+    drawBar();
+  }
+  function hideBar(){
+    bar.classList.remove('show');document.documentElement.classList.remove('has-fbar');
+  }
+  function seekFrom(e,el){
+    if(!current||!current.ready||!current.duration)return;
+    const r=el.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    current.progress=p;draw(current);drawBar();current.widget.seekTo(p*current.duration);
+  }
+  fb.play.addEventListener('click',function(){if(current)current.play.click();});
+  fb.canvas.addEventListener('pointerdown',function(e){seekFrom(e,fb.canvas);});
+  fb.line.addEventListener('pointerdown',function(e){seekFrom(e,fb.line);});
+  fb.x.addEventListener('click',function(){
+    if(current&&current.playing&&current.widget){current.userPaused=true;current.widget.pause();}
+    hideBar();
+  });
+  if(typeof TOUCH!=='undefined'&&!TOUCH){
+    bar.querySelectorAll('button,a').forEach(function(el){
+      el.addEventListener('mouseenter',function(){document.body.classList.add('hovering');});
+      el.addEventListener('mouseleave',function(){document.body.classList.remove('hovering');});
+    });
+  }
+  /* other parts of the page can pause the set (e.g. a video that plays with sound) */
+  window.scPauseAll=function(){states.forEach(function(o){if(o.playing&&o.widget){o.userPaused=true;o.widget.pause();}});};
 
   cards.forEach(function(card){
     const st={card:card,title:card.dataset.title,canvas:card.querySelector('canvas'),cur:card.querySelector('.scp-cur'),tot:card.querySelector('.scp-tot'),
@@ -1737,6 +1864,7 @@ navLinks.querySelectorAll('a').forEach(a=>{
   function setLabel(st){
     const es=(typeof lang!=='undefined'&&lang==='es');
     st.play.setAttribute('aria-label',st.playing?(es?'Pausar':'Pause'):(es?'Reproducir':'Play'));
+    if(typeof fb!=='undefined'){fb.play.setAttribute('aria-label',(current&&current.playing)?(es?'Pausar':'Pause'):(es?'Reproducir':'Play'));fb.x.setAttribute('aria-label',es?'Cerrar':'Close');}
   }
   const langBtn=document.getElementById('langBtn');
   if(langBtn) langBtn.addEventListener('click',function(){states.forEach(setLabel);});
@@ -1766,15 +1894,15 @@ navLinks.querySelectorAll('a').forEach(a=>{
       if(st.warming){W.pause();return;}
       clearTimeout(st.timer);
       states.forEach(function(o){if(o!==st&&o.playing&&o.widget){o.userPaused=true;o.widget.pause();}});
-      st.playing=true;st.card.classList.add('playing');st.card.classList.remove('fallback');setLabel(st);
+      st.playing=true;st.card.classList.add('playing');st.card.classList.remove('fallback');setLabel(st);showBar(st);
     });
     W.bind(SC.Widget.Events.PAUSE,function(){
       if(st.warming) return;
-      st.playing=false;st.card.classList.remove('playing');setLabel(st);
+      st.playing=false;st.card.classList.remove('playing');setLabel(st);if(st===current)drawBar();
       /* first play after loading the page: the widget sometimes starts and stops by itself — try once more, only if we did not ask for the pause */
       if(!st.userPaused&&!st.retried&&st.startedAt&&Date.now()-st.startedAt<3000){st.retried=true;setTimeout(function(){if(!st.userPaused&&!st.playing)st.widget.play();},250);}
     });
-    W.bind(SC.Widget.Events.FINISH,function(){st.playing=false;st.progress=0;st.card.classList.remove('playing');setLabel(st);draw(st);});
+    W.bind(SC.Widget.Events.FINISH,function(){st.playing=false;st.progress=0;st.card.classList.remove('playing');setLabel(st);draw(st);if(st===current)drawBar();});
     W.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){if(st.warming)return;st.progress=e.relativePosition;draw(st);});
   }
 

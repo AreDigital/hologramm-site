@@ -547,6 +547,36 @@ nav.nav-hidden {
   content:''; flex:1; max-width:60px; height:1px; background:var(--border);
 }
 
+/* Custom dark player (SoundCloud-style, driven by the SoundCloud Widget API) */
+.scp{position:relative;display:grid;grid-template-columns:154px minmax(0,1fr);gap:0 18px;padding:12px;border:1px solid var(--border-thin);background:#050c0f;text-align:left}
+.scp-art{grid-row:1 / 3;grid-column:1;width:154px;height:154px;background:radial-gradient(circle at 40% 40%,#1b2f36,#07151a 70%);overflow:hidden}
+.scp-art img{width:100%;height:100%;object-fit:cover;display:block}
+.scp-top{grid-column:2;grid-row:1;display:flex;align-items:flex-start;gap:14px;min-width:0}
+.scp-play{flex:0 0 46px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#00c8e6;box-shadow:0 0 14px rgba(0,229,255,.35);position:relative;cursor:none}
+.scp-play::before{content:"";position:absolute;left:18px;top:13px;border-left:15px solid #031014;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.scp.playing .scp-play::before{left:15px;top:14px;width:5px;height:18px;border:0;background:#031014;box-shadow:11px 0 0 #031014}
+.scp-meta{flex:1 1 0;min-width:0}
+.scp-artist{display:inline-block;font-size:12px;letter-spacing:.06em;color:rgba(238,245,247,.55);text-decoration:none;cursor:none}
+.scp-artist:hover{color:var(--cyan)}
+.scp-title{font-size:15px;letter-spacing:.03em;color:#eef5f7;margin-top:4px;line-height:1.3}
+.scp-acts{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.scp-sc{font-size:10px;letter-spacing:.12em;color:rgba(238,245,247,.6);text-decoration:none;white-space:nowrap;cursor:none}
+.scp-sc:hover{color:var(--cyan)}
+.scp-share{font-family:inherit;font-size:10px;letter-spacing:.16em;color:#bfeaf2;background:#08181d;border:1px solid var(--border);padding:6px 11px;cursor:none;white-space:nowrap}
+.scp-share:hover{background:var(--cyan);color:var(--bg)}
+.scp-panel{display:none;position:absolute;top:100%;right:0;margin-top:6px;z-index:6;min-width:176px;flex-direction:column;background:#08181d;border:1px solid var(--border)}
+.scp-panel.open{display:flex}
+.scp-panel a,.scp-panel button{font-family:inherit;font-size:11px;letter-spacing:.14em;color:#d6edf2;text-decoration:none;text-align:left;background:none;border:0;border-bottom:1px solid rgba(0,229,255,.14);padding:10px 14px;cursor:none}
+.scp-panel a:last-child,.scp-panel button:last-child{border-bottom:0}
+.scp-panel a:hover,.scp-panel button:hover{background:var(--cyan);color:var(--bg)}
+.scp-wave{grid-column:2;grid-row:2;position:relative;height:74px;align-self:end;margin-top:12px}
+.scp-wave canvas{width:100%;height:100%;display:block;cursor:none;touch-action:pan-y}
+.scp-badge{position:absolute;top:36px;font-size:10px;line-height:14px;background:#000;color:#fff;padding:0 4px;pointer-events:none;white-space:nowrap}
+.scp-cur{display:none;transform:translateX(-100%)}
+.scp-tot{right:0}
+.scp-frame{position:absolute;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+.scp.fallback .scp-frame{position:static;grid-column:1 / -1;grid-row:3;width:100%;height:166px;opacity:1;pointer-events:auto;margin-top:12px}
+
 /* ══════════════════════════════════════
    04 — VISUAL
 ══════════════════════════════════════ */
@@ -717,6 +747,17 @@ nav.nav-hidden {
   /* Sound */
   .sound-inner { padding:0 0 32px; }
   .sound-sc-link { font-size:.52rem; letter-spacing:.2em; padding-top:20px; }
+  .scp{grid-template-columns:72px minmax(0,1fr);gap:0 12px;padding:10px}
+  .scp-art{grid-row:1;width:72px;height:72px}
+  .scp-top{flex-wrap:wrap;gap:8px 10px}
+  .scp-play{flex-basis:38px;width:38px;height:38px}
+  .scp-play::before{left:15px;top:10px;border-left-width:12px;border-top-width:9px;border-bottom-width:9px}
+  .scp.playing .scp-play::before{left:12px;top:11px;width:4px;height:16px;box-shadow:9px 0 0 #031014}
+  .scp-title{font-size:13px}
+  .scp-acts{flex:1 0 100%;flex-direction:row;justify-content:space-between;align-items:center}
+  .scp-panel{top:auto;bottom:100%;margin:0 0 6px;left:0;right:auto}
+  .scp-wave{grid-column:1 / -1;grid-row:2;height:66px;margin-top:10px}
+  .scp-badge{top:31px}
 
   /* Visual carousel — hide arrows, show 2 cols */
   .signals-grid { grid-template-columns:1fr 1fr; padding:0; }
@@ -936,20 +977,52 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
   </div>
 
   <div class="sound-inner reveal">
-    <!-- Track 01 — SoundCloud embed -->
-    <div class="sc-embed-wrap">
-      <iframe
-        width="100%" height="300" scrolling="no" frameborder="no" allow="autoplay"
-        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/hologrammlive/moderna-club-2022&visual=true&color=%2300e5ff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
-      </iframe>
+    <div class="scp" data-url="https://soundcloud.com/hologrammlive/moderna-club-2022" data-title="Moderna Club 2022">
+      <div class="scp-art"><img src="sound-moderna.jpg" alt="Moderna Club 2022" width="154" height="154" loading="lazy" onerror="this.style.display='none'"></div>
+      <div class="scp-top">
+        <button type="button" class="scp-play" aria-label="Play"></button>
+        <div class="scp-meta">
+          <a class="scp-artist" href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener">Hologramm</a>
+          <div class="scp-title">Moderna Club 2022</div>
+        </div>
+        <div class="scp-acts">
+          <a class="scp-sc" href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener">&#9729; SOUNDCLOUD &#8599;</a>
+          <button type="button" class="scp-share" aria-haspopup="true"><span data-en="SHARE" data-es="COMPARTIR">SHARE</span></button>
+          <div class="scp-panel" role="menu">
+            <a href="#" data-k="wa" target="_blank" rel="noopener">WHATSAPP</a>
+            <a href="#" data-k="fb" target="_blank" rel="noopener">FACEBOOK</a>
+            <a href="#" data-k="x" target="_blank" rel="noopener">X</a>
+            <a href="#" data-k="tg" target="_blank" rel="noopener">TELEGRAM</a>
+            <button type="button" data-k="copy" data-en="COPY LINK" data-es="COPIAR ENLACE">COPY LINK</button>
+          </div>
+        </div>
+      </div>
+      <div class="scp-wave"><canvas></canvas><span class="scp-badge scp-cur">0:00</span><span class="scp-badge scp-tot">--:--</span></div>
+      <iframe class="scp-frame" title="Moderna Club 2022 (SoundCloud)" scrolling="no" frameborder="no" allow="autoplay" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/hologrammlive/moderna-club-2022&color=%2300e5ff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
     </div>
 
-    <!-- Track 02 — SoundCloud embed -->
-    <div class="sc-embed-wrap">
-      <iframe
-        width="100%" height="300" scrolling="no" frameborder="no" allow="autoplay"
-        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/hologrammlive/arboletes-live-festival-2021-by-setsunsky&visual=true&color=%2300e5ff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
-      </iframe>
+    <div class="scp" data-url="https://soundcloud.com/hologrammlive/arboletes-live-festival-2021-by-setsunsky" data-title="Arboletes Live Festival 2021 By Setsunsky">
+      <div class="scp-art"><img src="sound-arboletes.jpg" alt="Arboletes Live Festival 2021 By Setsunsky" width="154" height="154" loading="lazy" onerror="this.style.display='none'"></div>
+      <div class="scp-top">
+        <button type="button" class="scp-play" aria-label="Play"></button>
+        <div class="scp-meta">
+          <a class="scp-artist" href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener">Hologramm</a>
+          <div class="scp-title">Arboletes Live Festival 2021 By Setsunsky</div>
+        </div>
+        <div class="scp-acts">
+          <a class="scp-sc" href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener">&#9729; SOUNDCLOUD &#8599;</a>
+          <button type="button" class="scp-share" aria-haspopup="true"><span data-en="SHARE" data-es="COMPARTIR">SHARE</span></button>
+          <div class="scp-panel" role="menu">
+            <a href="#" data-k="wa" target="_blank" rel="noopener">WHATSAPP</a>
+            <a href="#" data-k="fb" target="_blank" rel="noopener">FACEBOOK</a>
+            <a href="#" data-k="x" target="_blank" rel="noopener">X</a>
+            <a href="#" data-k="tg" target="_blank" rel="noopener">TELEGRAM</a>
+            <button type="button" data-k="copy" data-en="COPY LINK" data-es="COPIAR ENLACE">COPY LINK</button>
+          </div>
+        </div>
+      </div>
+      <div class="scp-wave"><canvas></canvas><span class="scp-badge scp-cur">0:00</span><span class="scp-badge scp-tot">--:--</span></div>
+      <iframe class="scp-frame" title="Arboletes Live Festival 2021 By Setsunsky (SoundCloud)" scrolling="no" frameborder="no" allow="autoplay" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/hologrammlive/arboletes-live-festival-2021-by-setsunsky&color=%2300e5ff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
     </div>
 
     <a href="https://soundcloud.com/hologrammlive" target="_blank" rel="noopener" class="sound-sc-link reveal" data-en="VIEW MORE ON SOUNDCLOUD" data-es="VER MÁS EN SOUNDCLOUD">VIEW MORE ON SOUNDCLOUD</a>
@@ -1546,6 +1619,171 @@ navLinks.querySelectorAll('a').forEach(a=>{
   });
 });
 
+</script>
+<script>
+/* Dark SoundCloud-style players: our own interface, audio from the official SoundCloud widget (hidden). */
+(function(){
+  const cards=[].slice.call(document.querySelectorAll('.scp'));
+  if(!cards.length) return;
+  const SITE='https://hologramm.live/#sound';
+  const CYAN='#00e5ff', IDLE='#d9e6e9';
+  const pad=n=>(n<10?'0':'')+n;
+  const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x);};
+  const states=[];
+  let apiRequested=false;
+
+  function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h+=0x6D2B79F5;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
+  function fakeSamples(title){const r=seeded(title),n=400,a=[];let v=.5;for(let i=0;i<n;i++){v+=(r()-.5)*.35;v=Math.min(1,Math.max(.18,v));a.push(Math.min(1,v*(.75+.25*Math.abs(Math.sin(i/37)))+r()*.08));}return a;}
+
+  function draw(st){
+    const c=st.canvas,w=c.clientWidth,h=c.clientHeight;
+    if(!w||!h) return;
+    const dpr=window.devicePixelRatio||1;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+    const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    const step=3,bw=2,n=Math.max(10,Math.floor((w+1)/step));
+    const topH=Math.round(h*.64),S=st.samples.length;
+    for(let i=0;i<n;i++){
+      const a=Math.floor(i*S/n),b=Math.max(a+1,Math.floor((i+1)*S/n));
+      let sum=0;for(let k=a;k<b;k++)sum+=st.samples[k];
+      const v=Math.min(1,sum/(b-a)),bh=Math.max(2,Math.round(v*topH)),x=i*step;
+      g.fillStyle=((i+.5)/n<=st.progress)?CYAN:IDLE;
+      g.globalAlpha=1;g.fillRect(x,topH-bh,bw,bh);
+      g.globalAlpha=.38;g.fillRect(x,topH+1,bw,Math.min(h-topH-1,Math.round(bh*.58)));
+    }
+    g.globalAlpha=1;
+    if(st.progress>0){
+      st.cur.style.display='block';
+      st.cur.textContent=fmt(st.progress*st.duration);
+      const bwid=st.cur.offsetWidth||40;
+      st.cur.style.left=Math.max(bwid,Math.min(w-st.tot.offsetWidth-2,st.progress*w))+'px';
+    } else st.cur.style.display='none';
+  }
+  function redraw(){states.forEach(draw);}
+
+  cards.forEach(function(card){
+    const st={card:card,title:card.dataset.title,canvas:card.querySelector('canvas'),cur:card.querySelector('.scp-cur'),tot:card.querySelector('.scp-tot'),
+      play:card.querySelector('.scp-play'),frame:card.querySelector('iframe'),samples:fakeSamples(card.dataset.title),
+      progress:0,duration:0,playing:false,ready:false,widget:null,want:false,timer:null};
+    states.push(st);
+    card._st=st;
+    setLabel(st);
+    draw(st);
+
+    /* hover cursor for the custom pointer (desktop only) */
+    if(typeof TOUCH!=='undefined'&&!TOUCH){
+      card.querySelectorAll('button,a').forEach(function(el){
+        el.addEventListener('mouseenter',function(){document.body.classList.add('hovering');});
+        el.addEventListener('mouseleave',function(){document.body.classList.remove('hovering');});
+      });
+    }
+
+    st.play.addEventListener('click',function(){
+      if(!apiRequested) loadApi();
+      if(!st.ready){st.want=true;return;}
+      if(st.playing){st.widget.pause();return;}
+      st.widget.play();
+      clearTimeout(st.timer);
+      /* iPhone/Safari may refuse to start audio from a hidden player: after 1.5 s show the original SoundCloud player under the card */
+      st.timer=setTimeout(function(){if(!st.playing)card.classList.add('fallback');},1500);
+    });
+
+    st.canvas.addEventListener('pointerdown',function(e){
+      if(!st.ready||!st.duration) return;
+      const r=st.canvas.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+      st.progress=p;draw(st);
+      st.widget.seekTo(p*st.duration);
+    });
+
+    /* share */
+    const shareBtn=card.querySelector('.scp-share'),panel=card.querySelector('.scp-panel');
+    const text=st.title+' — HOLOGRAMM';
+    const E=encodeURIComponent;
+    const links={
+      wa:'https://wa.me/?text='+E(text+' '+SITE),
+      fb:'https://www.facebook.com/sharer/sharer.php?u='+E(SITE),
+      x:'https://twitter.com/intent/tweet?text='+E(text)+'&url='+E(SITE),
+      tg:'https://t.me/share/url?url='+E(SITE)+'&text='+E(text)
+    };
+    panel.querySelectorAll('a[data-k]').forEach(function(a){a.href=links[a.dataset.k];});
+    shareBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(navigator.share&&typeof TOUCH!=='undefined'&&TOUCH){
+        navigator.share({title:text,text:text,url:SITE}).catch(function(){});
+        return;
+      }
+      document.querySelectorAll('.scp-panel.open').forEach(function(p){if(p!==panel)p.classList.remove('open');});
+      panel.classList.toggle('open');
+    });
+    const copyBtn=panel.querySelector('[data-k="copy"]');
+    copyBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const done=function(){
+        copyBtn.textContent=(typeof lang!=='undefined'&&lang==='es')?'COPIADO':'COPIED';
+        setTimeout(function(){copyBtn.textContent=(typeof lang!=='undefined'&&lang==='es')?copyBtn.dataset.es:copyBtn.dataset.en;panel.classList.remove('open');},1400);
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SITE).then(done,function(){legacy();});}
+      else legacy();
+      function legacy(){const ta=document.createElement('textarea');ta.value=SITE;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(x){}document.body.removeChild(ta);done();}
+    });
+  });
+
+  document.addEventListener('click',function(){document.querySelectorAll('.scp-panel.open').forEach(function(p){p.classList.remove('open');});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.scp-panel.open').forEach(function(p){p.classList.remove('open');});});
+  window.addEventListener('resize',redraw);
+
+  function setLabel(st){
+    const es=(typeof lang!=='undefined'&&lang==='es');
+    st.play.setAttribute('aria-label',st.playing?(es?'Pausar':'Pause'):(es?'Reproducir':'Play'));
+  }
+  const langBtn=document.getElementById('langBtn');
+  if(langBtn) langBtn.addEventListener('click',function(){states.forEach(setLabel);});
+
+  function loadWaveform(st,sound){
+    try{
+      if(!sound||!sound.waveform_url) return;
+      const url=String(sound.waveform_url).replace(/\.png(\?.*)?$/,'.json');
+      fetch(url).then(function(r){return r.json();}).then(function(j){
+        if(j&&j.samples&&j.samples.length){const m=j.height||Math.max.apply(null,j.samples);st.samples=j.samples.map(function(v){return Math.min(1,v/m);});draw(st);}
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  function bind(st){
+    const W=window.SC.Widget(st.frame);
+    st.widget=W;
+    W.bind(SC.Widget.Events.READY,function(){
+      st.ready=true;
+      W.getDuration(function(d){st.duration=d;st.tot.textContent=fmt(d);draw(st);});
+      W.getCurrentSound(function(s){loadWaveform(st,s);});
+      if(st.want){st.want=false;st.play.click();}
+    });
+    W.bind(SC.Widget.Events.PLAY,function(){
+      clearTimeout(st.timer);
+      states.forEach(function(o){if(o!==st&&o.playing&&o.widget)o.widget.pause();});
+      st.playing=true;st.card.classList.add('playing');st.card.classList.remove('fallback');setLabel(st);
+    });
+    W.bind(SC.Widget.Events.PAUSE,function(){st.playing=false;st.card.classList.remove('playing');setLabel(st);});
+    W.bind(SC.Widget.Events.FINISH,function(){st.playing=false;st.progress=0;st.card.classList.remove('playing');setLabel(st);draw(st);});
+    W.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){st.progress=e.relativePosition;draw(st);});
+  }
+
+  function start(){
+    states.forEach(function(st){st.frame.src=st.frame.dataset.src;});
+    if(window.SC&&window.SC.Widget){states.forEach(bind);return;}
+    const sc=document.createElement('script');
+    sc.src='https://w.soundcloud.com/player/api.js';
+    sc.onload=function(){states.forEach(bind);};
+    document.head.appendChild(sc);
+  }
+  function loadApi(){if(apiRequested)return;apiRequested=true;start();}
+
+  const sec=document.getElementById('sound');
+  if('IntersectionObserver' in window&&sec){
+    const io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();loadApi();}},{rootMargin:'600px 0px'});
+    io.observe(sec);
+  } else loadApi();
+})();
 </script>
 </body>
 </html>

@@ -1845,12 +1845,27 @@ navLinks.querySelectorAll('a').forEach(a=>{
       st.timer=setTimeout(function(){if(!st.playing)card.classList.add('fallback');},1500);
     });
 
-    st.canvas.addEventListener('pointerdown',function(e){
+    function cardSeek(e){
       if(!st.ready||!st.duration) return;
       const r=st.canvas.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
       st.progress=p;draw(st);
       st.widget.seekTo(p*st.duration);
+    }
+    /* mouse: seek on press. touch: only on a real tap (finger lifts without moving), never while scrolling */
+    let tapX=0,tapY=0,tapT=0,tapOn=false;
+    st.canvas.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='touch'){tapX=e.clientX;tapY=e.clientY;tapT=Date.now();tapOn=true;return;}
+      cardSeek(e);
     });
+    st.canvas.addEventListener('pointermove',function(e){
+      if(tapOn&&(Math.abs(e.clientX-tapX)>8||Math.abs(e.clientY-tapY)>8))tapOn=false;
+    });
+    st.canvas.addEventListener('pointerup',function(e){
+      if(e.pointerType!=='touch'||!tapOn)return;
+      tapOn=false;
+      if(Date.now()-tapT<600)cardSeek(e);
+    });
+    st.canvas.addEventListener('pointercancel',function(){tapOn=false;});
 
     /* share */
     const shareBtn=card.querySelector('.scp-share'),panel=card.querySelector('.scp-panel');

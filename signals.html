@@ -180,7 +180,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   width:52px; height:52px; border-radius:50%;
   border:1px solid var(--white-dim);
   display:flex; align-items:center; justify-content:center;
-  font-size:.9rem; color:var(--white); cursor:none;
+  font-size:.9rem; color:var(--white); cursor:none; padding-left:3px; /* optical centering of the triangle */
   transition:.25s; background:rgba(2,6,8,0.5);
 }
 .play-circle:hover { border-color:var(--cyan); color:var(--cyan); }
@@ -217,7 +217,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   flex-shrink:0;
   width:22px; height:22px; border:1px solid var(--border);
   border-radius:50%; display:flex; align-items:center;
-  justify-content:center; color:var(--cyan); font-size:.5rem;
+  justify-content:center; color:var(--cyan); font-size:.5rem; padding-left:2px; /* optical centering of the triangle */
   transition: background .2s, border-color .2s;
 }
 .signal-card:hover .signal-play { background:var(--cyan); color:var(--bg); border-color:var(--cyan); }

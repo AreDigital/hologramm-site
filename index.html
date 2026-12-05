@@ -783,13 +783,15 @@ html.has-fbar body{padding-bottom:72px}
   .scp-panel{top:auto;bottom:100%;margin:0 0 6px;left:0;right:auto}
   .scp-wave{grid-column:1 / -1;grid-row:2;height:66px;margin-top:10px}
   .scp-badge{top:31px}
-  html.has-fbar body{padding-bottom:90px}
-  #fbar .fb-in{height:auto;min-height:80px;padding:14px 10px 12px;gap:10px}
+  html.has-fbar body{padding-bottom:110px}
+  #fbar .fb-in{height:auto;min-height:100px;padding:14px 10px 10px;gap:8px 10px;flex-wrap:wrap}
   #fbar .fb-cover{width:40px;height:40px;flex-basis:40px}
   #fbar .fb-info{flex:1 1 0}
-  #fbar .fb-artist,#fbar .fb-wavebox,#fbar .fb-sc{display:none}
+  #fbar .fb-artist,#fbar .fb-sc{display:none}
+  #fbar .fb-wavebox{order:5;flex:0 0 100%;gap:8px;font-size:10px}
+  #fbar .fb-wave{height:30px}
   #fbar .fb-title{font-size:13px;margin-top:0}
-  #fbar .fb-time{display:block}
+  #fbar .fb-time{display:none}
   #fbar .fb-play{flex-basis:32px;width:32px;height:32px}
   #fbar .fb-play::before{left:11px;top:7px}
   #fbar.playing .fb-play::before{left:10px;top:8px;height:16px}

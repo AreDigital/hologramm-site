@@ -509,7 +509,7 @@ html.has-fbar body{padding-bottom:72px}
       W.bind(SC.Widget.Events.READY,function(){
         st.ready=true;
         /* iPhone/iPad: Safari refuses the first play after loading; a silent first attempt now prepares the track so the visitor's first tap works */
-        if(IOS&&!st.want){st.warming=true;W.play();setTimeout(function(){st.warming=false;},4000);}
+        if(IOS&&!st.want){st.warming=true;W.play();setTimeout(function(){if(st.warming)W.play();},1500);setTimeout(function(){st.warming=false;},4000);}
         W.getDuration(function(d){st.duration=d;if(st.ui)st.ui.tot.textContent=fmt(d);draw(st);});
         W.getCurrentSound(function(s){loadWaveform(st,s);});
         if(st.want){st.want=false;toggle(st);}
@@ -615,6 +615,11 @@ html.has-fbar body{padding-bottom:72px}
     /* start loading SoundCloud when the visitor gets near the SOUND section */
     function watch(sec,p){
       if(apiState||!sec){ if(apiState) load(); return; }
+      /* iPhone/iPad: prepare the players as soon as the page has loaded, so the first tap on play is enough */
+      if(IOS){
+        const early=function(){setTimeout(function(){if(page===p&&p.alive)load();},500);};
+        if(document.readyState==='complete') early(); else p.on(window,'load',early);
+      }
       if('IntersectionObserver' in window){
         const io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();load();}},{rootMargin:'600px 0px'});
         io.observe(sec);p.later(()=>io.disconnect());

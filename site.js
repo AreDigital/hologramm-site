@@ -485,7 +485,8 @@ html.has-fbar body{padding-bottom:72px}
       load();
       if(!st.ready){st.want=true;return;}
       if(st.playing){st.userPaused=true;st.widget.pause();return;}
-      st.warming=false;st.userPaused=false;st.retried=false;st.startedAt=Date.now();
+      st.warming=false;st.userPaused=false;st.retries=0;st.startedAt=Date.now();
+      try{document.dispatchEvent(new CustomEvent('holo:play'));}catch(e){}
       st.widget.play();
       clearTimeout(st.timer);
       st.timer=setTimeout(function(){if(!st.playing)setFallback(st,true);},1500);
@@ -523,8 +524,9 @@ html.has-fbar body{padding-bottom:72px}
       W.bind(SC.Widget.Events.PAUSE,function(){
         if(st.warming) return;
         st.playing=false;cardClass(st);setLabel(st);if(st===current)drawBar();
-        /* first play after loading: the widget sometimes starts and stops by itself — try once more, only if we did not ask for the pause */
-        if(!st.userPaused&&!st.retried&&st.startedAt&&Date.now()-st.startedAt<3000){st.retried=true;setTimeout(function(){if(!st.userPaused&&!st.playing)st.widget.play();},250);}
+        /* the player stopped by itself just after starting (first play after loading, or on phones when a video
+           still had the sound): try again, up to 2 times, only if we did not ask for the pause */
+        if(!st.userPaused&&(st.retries||0)<2&&st.startedAt&&Date.now()-st.startedAt<4000){st.retries=(st.retries||0)+1;setTimeout(function(){if(!st.userPaused&&!st.playing)st.widget.play();},st.retries===1?300:800);}
       });
       W.bind(SC.Widget.Events.FINISH,function(){st.playing=false;st.progress=0;cardClass(st);setLabel(st);draw(st);});
       W.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){if(st.warming)return;st.progress=e.relativePosition;draw(st);});

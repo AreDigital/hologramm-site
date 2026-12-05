@@ -704,7 +704,7 @@ nav.nav-hidden {
   /* The frame starts right below the menu (whole box visible, no line crossing past it) */
   nav { border-bottom:none; }
   .page-wrap { padding-top:var(--nav-h,116px); }
-  #home { padding-top:34px; padding-bottom:16px; min-height:0; }
+  #home { padding-top:28px; padding-bottom:28px; justify-content:center; min-height:calc(100svh - var(--nav-h,116px) - 8px); }
   .hud-tl, .hud-tr, .hero-cross { display:none; } /* corner decorations now visible below the menu: hidden on mobile */
 }
 

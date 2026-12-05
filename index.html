@@ -642,7 +642,7 @@ nav.nav-hidden {
   .hero-links { padding:0; }
   .hero-links .link-title { padding:18px 44px; }
   #home { padding-top:78px; padding-bottom:24px; justify-content:flex-start; }
-  .wave-wrap { height:clamp(64px,12svh,110px); margin:12px -16px 4px; }
+  .wave-wrap { height:clamp(56px,10svh,96px); margin:18px -16px 22px; }
   .hero-links { gap:10px; margin:4px 0 22px; }
   .hero-links .link-title { padding-top:clamp(11px,2.1svh,15px); padding-bottom:clamp(11px,2.1svh,15px); }
   .hero-socials { margin-top:clamp(8px,2.5svh,20px); }
@@ -669,6 +669,8 @@ nav.nav-hidden {
 
   /* Section heads */
   .sec-title { font-size: clamp(.9rem,4vw,1.3rem); letter-spacing:.15em; }
+  /* JOIN THE SIGNAL: always one line, size follows the phone width */
+  #join .sec-title { white-space:nowrap; font-size:clamp(.55rem, calc((100vw - 96px) / 18.2), 1.3rem); }
   .sec-sub { font-size:.78rem; letter-spacing:.18em; }
 
   /* Footer */
@@ -704,7 +706,7 @@ nav.nav-hidden {
   /* The frame starts right below the menu (whole box visible, no line crossing past it) */
   nav { border-bottom:none; }
   .page-wrap { padding-top:var(--nav-h,116px); }
-  #home { padding-top:28px; padding-bottom:28px; justify-content:center; min-height:calc(100svh - var(--nav-h,116px) - 8px); }
+  #home { padding-top:18px; padding-bottom:28px; justify-content:center; min-height:calc(100svh - var(--nav-h,116px) - 8px); }
   .hud-tl, .hud-tr, .hero-cross { display:none; } /* corner decorations now visible below the menu: hidden on mobile */
 }
 

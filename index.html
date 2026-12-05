@@ -1681,7 +1681,8 @@ navLinks.querySelectorAll('a').forEach(a=>{
     st.play.addEventListener('click',function(){
       if(!apiRequested) loadApi();
       if(!st.ready){st.want=true;return;}
-      if(st.playing){st.widget.pause();return;}
+      if(st.playing){st.userPaused=true;st.widget.pause();return;}
+      st.userPaused=false;st.retried=false;st.startedAt=Date.now();
       st.widget.play();
       clearTimeout(st.timer);
       /* iPhone/Safari may refuse to start audio from a hidden player: after 1.5 s show the original SoundCloud player under the card */
@@ -1760,10 +1761,14 @@ navLinks.querySelectorAll('a').forEach(a=>{
     });
     W.bind(SC.Widget.Events.PLAY,function(){
       clearTimeout(st.timer);
-      states.forEach(function(o){if(o!==st&&o.playing&&o.widget)o.widget.pause();});
+      states.forEach(function(o){if(o!==st&&o.playing&&o.widget){o.userPaused=true;o.widget.pause();}});
       st.playing=true;st.card.classList.add('playing');st.card.classList.remove('fallback');setLabel(st);
     });
-    W.bind(SC.Widget.Events.PAUSE,function(){st.playing=false;st.card.classList.remove('playing');setLabel(st);});
+    W.bind(SC.Widget.Events.PAUSE,function(){
+      st.playing=false;st.card.classList.remove('playing');setLabel(st);
+      /* first play after loading the page: the widget sometimes starts and stops by itself — try once more, only if we did not ask for the pause */
+      if(!st.userPaused&&!st.retried&&st.startedAt&&Date.now()-st.startedAt<3000){st.retried=true;setTimeout(function(){if(!st.userPaused&&!st.playing)st.widget.play();},250);}
+    });
     W.bind(SC.Widget.Events.FINISH,function(){st.playing=false;st.progress=0;st.card.classList.remove('playing');setLabel(st);draw(st);});
     W.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){st.progress=e.relativePosition;draw(st);});
   }

@@ -280,7 +280,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 
 /* ── Footer ── */
 .footer-bar {
-  border-top:1px solid var(--border-thin);
+  border-top:0; /* the section frame already closes the page */
   display:flex; justify-content:space-between; align-items:center;
   padding:14px 20px; font-size:.65rem; letter-spacing:.12em;
   color:rgba(238,245,247,0.7); margin:0;
@@ -330,6 +330,13 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 }
 @media(max-width:480px){
   .signals-grid { grid-template-columns:1fr 1fr; }
+}
+
+/* Same top and bottom gap as the home sections */
+.view-all-link { padding-bottom:49px; }
+@media(max-width:768px){
+  .sec-head { padding-top:24px; }
+  .view-all-link { padding-bottom:32px; }
 }
 
 /* ── Real Vimeo thumbnails (SVG stays as fallback) ── */

@@ -504,9 +504,11 @@ nav.nav-hidden {
   width:22px; height:22px;
   border:1px solid var(--border); border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  color:var(--cyan); font-size:.5rem; padding-left:2px; /* optical centering of the triangle */
+  color:var(--cyan); font-size:.5rem;
   transition: background .2s, border-color .2s;
 }
+.signal-play { position:relative; font-size:0; } /* the triangle is drawn in CSS, same shape as the player's play button */
+.signal-play::before { content:""; position:absolute; left:8px; top:6px; border-left:6px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; }
 .signal-card:hover .signal-play {
   background:var(--cyan); color:var(--bg); border-color:var(--cyan);
 }

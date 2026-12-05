@@ -701,7 +701,11 @@ nav.nav-hidden {
   .nav-links { display:flex; flex-direction:row; justify-content:center; gap:14px; width:100%; }
   .nav-links a { font-size:.74rem; font-weight:600; letter-spacing:.12em; padding:8px 0; display:inline-block; }
   .nav-links a.active::after { bottom:3px; }
-  #home { padding-top:150px; }
+  /* The frame starts right below the menu (whole box visible, no line crossing past it) */
+  nav { border-bottom:none; }
+  .page-wrap { padding-top:var(--nav-h,116px); }
+  #home { padding-top:34px; }
+  .hud-tl, .hud-tr, .hero-cross { display:none; } /* corner decorations now visible below the menu: hidden on mobile */
 }
 
 /* Touch screens: hide the custom cursor */
@@ -1368,6 +1372,8 @@ joinForm.addEventListener('submit', e=>{
 ════════════════════════════════════ */
 let lastScroll = window.scrollY;
 const navEl = document.querySelector('nav');
+function setNavH(){ document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight+'px'); }
+setNavH(); window.addEventListener('resize', setNavH); window.addEventListener('load', setNavH);
 window.addEventListener('scroll', ()=>{
   const cur = window.scrollY;
   if(cur > lastScroll && cur > 120){

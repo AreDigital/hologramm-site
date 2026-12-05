@@ -241,6 +241,13 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 .sig-arrow:hover { color:var(--cyan); background:rgba(0,229,255,0.18); border-color:var(--cyan); }
 .sig-arrow.left { left:0; }
 .sig-arrow.right { right:0; }
+/* Desktop arrows: same small size on Visual and Signals, centered on the cards, 8px from the cards */
+@media(min-width:769px){
+  .arrow-row { position:relative; }
+  .sig-arrow { top:calc(50% + 5px); transform:translateY(-50%); width:24px; height:48px; padding:0; font-size:1.3rem; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .sig-arrow.left { left:8px; }
+  .sig-arrow.right { right:8px; }
+}
 
 /* View all — inside carousel-wrap, centered */
 .view-all-link {
@@ -460,6 +467,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
 
   <!-- Grid of 4 cards with carousel arrows -->
   <div class="carousel-wrap">
+    <div class="arrow-row">
     <div class="sig-arrow left" id="sigArrowLeft">&#8249;</div>
     <div class="sig-arrow right" id="sigArrowRight">&#8250;</div>
 
@@ -577,6 +585,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
         </div>
       </div>
     </div><!-- /.signals-grid -->
+    </div><!-- /.arrow-row -->
 
     <a href="https://hologramm.gumroad.com/" target="_blank" rel="noopener" class="view-all-link reveal" data-en="VIEW MORE IN SHOP" data-es="VER MÁS EN LA TIENDA">VIEW MORE IN SHOP</a>
 

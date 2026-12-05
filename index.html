@@ -588,6 +588,13 @@ nav.nav-hidden {
 .media-arrow:hover { color:var(--cyan); background:rgba(0,229,255,0.18); border-color:var(--cyan); }
 .media-arrow-left  { left:-1px; }
 .media-arrow-right { right:-1px; }
+/* Desktop arrows: same small size on Visual and Signals, centered on the cards, 8px from the cards */
+@media(min-width:769px){
+  .arrow-row { position:relative; }
+  .media-arrow { top:calc(50% - 24px); transform:translateY(-50%); width:24px; height:48px; padding:0; font-size:1.3rem; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .media-arrow-left { left:8px; }
+  .media-arrow-right { right:8px; }
+}
 .media-dots { display:flex; justify-content:center; gap:8px; padding:0; margin-top:-14px; margin-bottom:24px; }
 .media-dot { width:20px; height:1px; background:var(--border); transition:background .2s; cursor:none; }
 .media-dot.active { background:var(--cyan); }
@@ -1053,6 +1060,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
   </div>
 
   <div class="media-inner" style="padding-top:0; position:relative;">
+    <div class="arrow-row">
     <div class="media-arrow media-arrow-left" id="visualArrowLeft">&#8249;</div>
     <div class="media-arrow media-arrow-right" id="visualArrowRight">&#8250;</div>
 
@@ -1151,6 +1159,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
         </div>
       </div>
     </div>
+    </div><!-- /.arrow-row -->
 
     <div class="media-dots reveal" style="transition-delay:.3s" id="visualDots">
       <div class="media-dot active"></div>

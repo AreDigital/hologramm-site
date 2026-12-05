@@ -258,23 +258,49 @@ nav.nav-hidden {
   background-size:100% 100%; background-repeat:no-repeat;
   opacity:0; z-index:2; pointer-events:none;
 }
-.hero-logo-glitch::before { animation:glitchImg1 2.6s infinite; mix-blend-mode:screen; filter:hue-rotate(180deg) saturate(3); }
-.hero-logo-glitch::after  { animation:glitchImg2 2.6s infinite; mix-blend-mode:screen; filter:hue-rotate(0deg) saturate(3); }
+.hero-logo-glitch::before { animation:glitchImg1 9s infinite; mix-blend-mode:screen; filter:hue-rotate(180deg) saturate(3); }
+.hero-logo-glitch::after  { animation:glitchImg2 9s infinite; mix-blend-mode:screen; filter:hue-rotate(0deg) saturate(3); }
 @keyframes glitchImg1 {
-  0%,70%,100% { opacity:0; transform:none; }
-  71% { opacity:.9; transform:translate(-6px,1px) skewX(-4deg); clip-path:inset(15% 0 55% 0); }
-  74% { opacity:.7; transform:translate(4px,-1px) skewX(2deg); clip-path:inset(55% 0 15% 0); }
-  77% { opacity:.85; transform:translate(-5px,0) skewX(-3deg); clip-path:inset(35% 0 35% 0); }
-  80% { opacity:.6; transform:translate(3px,1px) skewX(1deg); clip-path:inset(70% 0 5% 0); }
-  83% { opacity:0; }
+  0%,100% { opacity:0; transform:none; }
+  24.433% { opacity:0; }
+  24.444% { opacity:0.54; transform:translate(-3.0px,0.5px) skewX(-2.0deg); clip-path:inset(15% 0 55% 0); }
+  25.311% { opacity:0.42; transform:translate(2.0px,-0.5px) skewX(1.0deg); clip-path:inset(55% 0 15% 0); }
+  26.178% { opacity:0.51; transform:translate(-2.5px,0.0px) skewX(-1.5deg); clip-path:inset(35% 0 35% 0); }
+  27.044% { opacity:0.36; transform:translate(1.5px,0.5px) skewX(0.5deg); clip-path:inset(70% 0 5% 0); }
+  27.911% { opacity:0; }
+  57.767% { opacity:0; }
+  57.778% { opacity:0.9; transform:translate(-6px,1px) skewX(-4deg); clip-path:inset(15% 0 55% 0); }
+  58.644% { opacity:0.7; transform:translate(4px,-1px) skewX(2deg); clip-path:inset(55% 0 15% 0); }
+  59.511% { opacity:0.85; transform:translate(-5px,0px) skewX(-3deg); clip-path:inset(35% 0 35% 0); }
+  60.378% { opacity:0.6; transform:translate(3px,1px) skewX(1deg); clip-path:inset(70% 0 5% 0); }
+  61.244% { opacity:0; }
+  91.1% { opacity:0; }
+  91.111% { opacity:0.95; transform:translate(-8.7px,1.4px) skewX(-5.8deg); clip-path:inset(15% 0 55% 0); }
+  91.978% { opacity:0.77; transform:translate(5.8px,-1.4px) skewX(2.9deg); clip-path:inset(55% 0 15% 0); }
+  92.844% { opacity:0.94; transform:translate(-7.2px,0.0px) skewX(-4.3deg); clip-path:inset(35% 0 35% 0); }
+  93.711% { opacity:0.66; transform:translate(4.3px,1.4px) skewX(1.4deg); clip-path:inset(70% 0 5% 0); }
+  94.578% { opacity:0; }
 }
 @keyframes glitchImg2 {
-  0%,71%,100% { opacity:0; transform:none; }
-  72% { opacity:.8; transform:translate(6px,-2px) skewX(3deg); clip-path:inset(5% 0 75% 0); }
-  75% { opacity:.6; transform:translate(-4px,1px) skewX(-2deg); clip-path:inset(45% 0 25% 0); }
-  78% { opacity:.75; transform:translate(5px,0) skewX(3deg); clip-path:inset(60% 0 10% 0); }
-  81% { opacity:.5; transform:translate(-3px,-1px) skewX(-1deg); clip-path:inset(20% 0 60% 0); }
-  84% { opacity:0; }
+  0%,100% { opacity:0; transform:none; }
+  24.722% { opacity:0; }
+  24.733% { opacity:0.48; transform:translate(3.0px,-1.0px) skewX(1.5deg); clip-path:inset(5% 0 75% 0); }
+  25.6% { opacity:0.36; transform:translate(-2.0px,0.5px) skewX(-1.0deg); clip-path:inset(45% 0 25% 0); }
+  26.467% { opacity:0.45; transform:translate(2.5px,0.0px) skewX(1.5deg); clip-path:inset(60% 0 10% 0); }
+  27.333% { opacity:0.3; transform:translate(-1.5px,-0.5px) skewX(-0.5deg); clip-path:inset(20% 0 60% 0); }
+  28.2% { opacity:0; }
+  58.056% { opacity:0; }
+  58.067% { opacity:0.8; transform:translate(6px,-2px) skewX(3deg); clip-path:inset(5% 0 75% 0); }
+  58.933% { opacity:0.6; transform:translate(-4px,1px) skewX(-2deg); clip-path:inset(45% 0 25% 0); }
+  59.8% { opacity:0.75; transform:translate(5px,0px) skewX(3deg); clip-path:inset(60% 0 10% 0); }
+  60.667% { opacity:0.5; transform:translate(-3px,-1px) skewX(-1deg); clip-path:inset(20% 0 60% 0); }
+  61.533% { opacity:0; }
+  91.389% { opacity:0; }
+  91.4% { opacity:0.88; transform:translate(8.7px,-2.9px) skewX(4.3deg); clip-path:inset(5% 0 75% 0); }
+  92.267% { opacity:0.66; transform:translate(-5.8px,1.4px) skewX(-2.9deg); clip-path:inset(45% 0 25% 0); }
+  93.133% { opacity:0.83; transform:translate(7.2px,0.0px) skewX(4.3deg); clip-path:inset(60% 0 10% 0); }
+  94.0% { opacity:0.55; transform:translate(-4.3px,-1.4px) skewX(-1.4deg); clip-path:inset(20% 0 60% 0); }
+  94.867% { opacity:0; }
 }
 
 .hero-eyebrow {

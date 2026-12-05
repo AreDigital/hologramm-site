@@ -619,73 +619,13 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
 
 </div><!-- /.page-wrap -->
 
-<script>
-/* Touch screens (phones/tablets): no custom cursor and no hover tricks — avoids needing two taps on iPhone */
-const TOUCH = !window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-if(TOUCH) document.documentElement.classList.add('touch');
-</script>
-<script>
-/* ── Particle field ── */
-const canvas = document.getElementById('field');
-const ctx = canvas.getContext('2d');
-let W, H;
-const mouse = { x:-9999, y:-9999 };
-const N = 210, CDIST = 145, MREP = 130;
-let pts = [];
-function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-resize();
-function mkPt(){ return { x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*1.3+.4, o:Math.random()*.5+.28 }; }
-for(let i=0;i<N;i++) pts.push(mkPt());
-function loop(){
-  ctx.clearRect(0,0,W,H);
-  for(let i=0;i<pts.length;i++){
-    for(let j=i+1;j<pts.length;j++){
-      const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<CDIST){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.strokeStyle=`rgba(0,229,255,${(1-d/CDIST)*.14})`; ctx.lineWidth=.45; ctx.stroke(); }
-    }
-  }
-  pts.forEach(p=>{
-    const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);
-    if(d<MREP){ const f=(1-d/MREP)*.022; p.vx+=(dx/d)*f*W*.006; p.vy+=(dy/d)*f*H*.006; }
-    p.vx*=.982; p.vy*=.982;
-    p.x+=p.vx; p.y+=p.vy;
-    if(p.x<0||p.x>W) p.vx*=-1;
-    if(p.y<0||p.y>H) p.vy*=-1;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    ctx.fillStyle=`rgba(0,229,255,${p.o})`; ctx.fill();
-  });
-  requestAnimationFrame(loop);
-}
-loop();
-window.addEventListener('resize', resize);
-
-/* ── Cursor ── */
-const cur=document.getElementById('cursor'), ring=document.getElementById('cursor-ring'), glow=document.getElementById('cursor-glow');
-let cx=0,cy=0,rx=0,ry=0;
-window.addEventListener('mousemove',e=>{
-  cx=e.clientX; cy=e.clientY; mouse.x=cx; mouse.y=cy;
-  cur.style.left=cx+'px'; cur.style.top=cy+'px';
-  glow.style.left=cx+'px'; glow.style.top=cy+'px';
-});
-(function trackRing(){ rx+=(cx-rx)*.11; ry+=(cy-ry)*.11; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(trackRing); })();
-document.querySelectorAll('button,a,.rider-download,.social-item').forEach(el=>{
-  if(!TOUCH) el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
-  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
-});
-
-/* ── Smooth scroll for internal anchors ── */
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const href = a.getAttribute('href');
-    if(href === '#') return;
-    e.preventDefault();
-    const t = document.querySelector(href);
-    if(t) t.scrollIntoView({behavior:'smooth'});
-  });
-});
+<script src="/site.js"></script>
+<script data-page>
+/* PRESSKIT — code of this page only (the shared parts are in site.js) */
+HOLO.page(function(P){
 
 /* ── Auto scroll to section if flagged ── */
-window.addEventListener('load', ()=>{
+P.on(window,'load', ()=>{
   const target = sessionStorage.getItem('scrollTo');
   if(target){
     sessionStorage.removeItem('scrollTo');
@@ -693,35 +633,6 @@ window.addEventListener('load', ()=>{
     if(el) setTimeout(()=> el.scrollIntoView({behavior:'smooth'}), 300);
   }
 });
-
-/* ── Nav scroll hide/show ── */
-let lastScroll=0; const navEl=document.querySelector('nav');
-window.addEventListener('scroll',()=>{ const c=window.scrollY; if(c>lastScroll&&c>80){navEl.classList.add('nav-hidden');}else{navEl.classList.remove('nav-hidden');} lastScroll=c<=0?0:c; },{passive:true});
-
-/* ── Footer bars ── */
-const fb=document.getElementById('footerBars');
-[10,14,8,12,16,10,14,8].forEach((h,i)=>{
-  const b=document.createElement('div'); b.className='fb';
-  b.style.setProperty('--h',h+'px');
-  b.style.setProperty('--d',(0.4+Math.random()*.5)+'s');
-  b.style.setProperty('--dl',(Math.random()*.4)+'s');
-  fb.appendChild(b);
-});
-
-/* ── Scroll reveal ── */
-const obs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
-},{threshold:.1});
-/* What is already on screen when the page opens appears in place (no slide-up "bounce");
-   the animation stays only for sections that appear while scrolling */
-document.querySelectorAll('.reveal').forEach(el=>{
-  if(el.getBoundingClientRect().top < window.innerHeight){
-    el.style.transition = 'none';
-    el.classList.add('visible');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transition = ''; }));
-  }
-});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
 /* ── Read more bio toggle ── */
 let bioExpanded = false;
@@ -744,60 +655,13 @@ readMoreBtn.addEventListener('click', ()=>{
   document.getElementById('bioPdf').classList.toggle('show', bioExpanded);
 });
 
-/* ── Language: uses the visitor's browser language by default (English if not Spanish);
-      the choice is remembered across pages. Menu and section titles stay in English. ── */
-const LANG_KEY = 'hologrammLang';
-let lang = (function(){
-  try { const s = localStorage.getItem(LANG_KEY); if(s === 'en' || s === 'es') return s; } catch(e){}
-  return (navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
-})();
-function t(en, es){ return lang === 'es' ? es : en; }
-function applyLang(){
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-en][data-es]').forEach(el => {
-    if(el.closest('nav, .sec-title, .presskit-title, .section-index')) return;
-    el.textContent = lang === 'es' ? el.dataset.es : el.dataset.en;
-  });
-  document.getElementById('langBtn').textContent = lang === 'es' ? 'EN' : 'ES';
-  /* Presskit: bio in two versions + read more label */
+/* ── Language: bio in two versions + read more label ── */
+P.lang(()=>{
   document.querySelector('.bio-en').style.display = lang === 'en' ? 'block' : 'none';
   document.querySelector('.bio-es').style.display = lang === 'es' ? 'block' : 'none';
   readMoreBtn.querySelector('.bio-read-label').textContent = bioExpanded ? t('Read less','Leer menos') : t('Read more','Leer más');
-}
-document.getElementById('langBtn').addEventListener('click', () => {
-  lang = lang === 'es' ? 'en' : 'es';
-  try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
-  applyLang();
 });
-applyLang();
 
-
-/* ── Hamburger ── */
-const burger=document.getElementById('hamburger');
-const navLinksM=document.querySelector('.nav-links');
-let menuOpen=false;
-burger.addEventListener('click',()=>{
-  menuOpen=!menuOpen;
-  if(menuOpen){
-    navLinksM.style.display='flex';
-    navLinksM.style.flexDirection='column';
-    navLinksM.style.position='absolute';
-    navLinksM.style.top='58px';
-    navLinksM.style.left='0';
-    navLinksM.style.right='0';
-    navLinksM.style.background='rgba(2,6,8,0.98)';
-    navLinksM.style.borderBottom='1px solid rgba(0,229,255,0.12)';
-    navLinksM.style.padding='20px 24px';
-    navLinksM.style.gap='18px';
-    navLinksM.style.zIndex='200';
-  } else { navLinksM.style.display='none'; }
-});
-navLinksM.querySelectorAll('a').forEach(a=>{ a.addEventListener('click',()=>{ menuOpen=false; navLinksM.style.display='none'; }); });
-
-/* Hover for arrows */
-document.querySelectorAll('.bio-pdf').forEach(el=>{
-  if(!TOUCH) el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
-  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
 });
 </script>
 </body>

@@ -69,8 +69,9 @@ html.has-fbar body{padding-bottom:72px}
 }
 
 /* hidden SoundCloud players (they stay here so the music never stops) */
-#sc-engine{position:absolute;left:0;top:0;width:0;height:0;z-index:60}
-#sc-engine iframe{position:absolute;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+#sc-engine{position:fixed;left:0;top:0;width:0;height:0;z-index:60}
+/* kept inside the screen (1px, invisible): phones delay players that are off screen, which made the first play need two taps */
+#sc-engine iframe{position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
 #sc-engine iframe.show{opacity:1;pointer-events:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 `;
@@ -468,7 +469,7 @@ html.has-fbar body{padding-bottom:72px}
         if(st.fallback&&st.ui){
           const r=st.ui.slot.getBoundingClientRect();
           f.classList.add('show');
-          f.style.left=(r.left+window.scrollX)+'px';f.style.top=(r.top+window.scrollY)+'px';
+          f.style.left=r.left+'px';f.style.top=r.top+'px';
           f.style.width=r.width+'px';f.style.height=r.height+'px';
         }
       });
@@ -477,7 +478,7 @@ html.has-fbar body{padding-bottom:72px}
     function setFallback(st,on){
       st.fallback=on;
       if(st.ui) st.ui.card.classList.toggle('fallback',on);
-      if(!on||!st.ui){const f=st.frame;f.classList.remove('show');f.style.left=f.style.top='0';f.style.width=f.style.height='1px';}
+      if(!on||!st.ui){const f=st.frame;f.classList.remove('show');f.style.left=f.style.top=f.style.width=f.style.height='';}
       if(on&&st.ui&&!placing){placing=true;requestAnimationFrame(placeLoop);}
     }
 
@@ -609,7 +610,7 @@ html.has-fbar body{padding-bottom:72px}
       if(st.fallback)setFallback(st,true);
       u.play.addEventListener('click',function(){toggle(st);});
       seekArea(u.canvas,()=>st,false);
-      p.later(function(){if(st.ui===u){st.ui=null;if(st.fallback){const f=st.frame;f.classList.remove('show');f.style.width=f.style.height='1px';}}});
+      p.later(function(){if(st.ui===u){st.ui=null;if(st.fallback){const f=st.frame;f.classList.remove('show');f.style.left=f.style.top=f.style.width=f.style.height='';}}});
     }
     /* start loading SoundCloud when the visitor gets near the SOUND section */
     function watch(sec,p){

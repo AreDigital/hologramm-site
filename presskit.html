@@ -291,6 +291,15 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   .bio-inner { gap:24px; }
   .sec-sub { font-size:.78rem; letter-spacing:.18em; }
 }
+/* Technical Rider: gap counted from the note text, like the other sections */
+.rider-inner { padding-bottom:27px; }
+/* Mobile: same top and bottom gap in every section (matches the home page) */
+@media(max-width:768px){
+  .sec-head { padding-top:24px; }
+  .bio-inner { padding-bottom:32px; }
+  .rider-inner { padding-bottom:11px; } /* the note box border is almost invisible: gap counted from its text */
+  .connect-inner { padding-bottom:32px; }
+}
 @media(max-width:480px){
   .rider-cols { grid-template-columns:1fr; }
   .bio-para { font-size:.75rem; }

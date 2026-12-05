@@ -639,6 +639,10 @@ nav.nav-hidden {
 ══════════════════════════════════════ */
 .nw { white-space:nowrap; }
 .join-inner { padding: 0 40px 48px; max-width:860px; margin:0 auto; }
+/* VISUAL and JOIN THE SIGNAL: same space at the bottom as SOUND */
+#visual .view-all-link { padding-bottom:48px; }
+#join .join-inner { padding-bottom:48px; }
+#join .join-status:empty { display:none; } /* the message line only takes space when there is a message */
 .join-form { display:flex; flex-direction:column; gap:14px; }
 .join-row { display:grid; grid-template-columns: 1.3fr 1fr auto; gap:10px; }
 .join-input {
@@ -761,7 +765,7 @@ nav.nav-hidden {
   /* Visual carousel — hide arrows, show 2 cols */
   .signals-grid { grid-template-columns:1fr 1fr; padding:0; }
   .media-arrow { display:none; }
-  .media-dots { margin-top:8px; }
+  .media-dots { margin-top:20px; }
   .media-inner { padding:0 12px 32px; }
 
   /* Visual modal */
@@ -770,6 +774,8 @@ nav.nav-hidden {
 
   /* Join */
   .join-inner { padding:0 12px 36px; }
+  #visual .view-all-link { padding-bottom:0; }
+  #join .join-inner { padding-bottom:32px; }
   .join-row { grid-template-columns:1fr; }
   .join-btn { width:100%; }
   .join-consent { align-items:flex-start; }

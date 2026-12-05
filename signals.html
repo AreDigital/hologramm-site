@@ -249,9 +249,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   display:flex; align-items:center; justify-content:center; gap:14px;
   cursor:none;
 }
-.view-all-link::before,.view-all-link::after {
-  content:''; flex:1; max-width:60px; height:1px; background:var(--border);
-}
+.view-all-link::before,.view-all-link::after { display:none; } /* no side lines */
 
 /* ── Active card highlight ── */
 .signal-card.active-card {
@@ -274,9 +272,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   display:flex; align-items:center; justify-content:center; gap:14px;
   cursor:none;
 }
-.view-all-link::before,.view-all-link::after {
-  content:''; flex:1; max-width:60px; height:1px; background:var(--border);
-}
+.view-all-link::before,.view-all-link::after { display:none; } /* no side lines */
 
 /* ── Reveal ── */
 .reveal { opacity:0; transform:translateY(22px); transition: opacity .9s ease, transform .9s ease; }

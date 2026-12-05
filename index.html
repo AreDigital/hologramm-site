@@ -515,10 +515,7 @@ nav.nav-hidden {
   font-size:.58rem; letter-spacing:.3em; color:var(--cyan);
   display:flex; align-items:center; justify-content:center; gap:14px;
 }
-.view-all-link::before,.view-all-link::after {
-  content:''; flex:1; max-width:60px; height:1px;
-  background:var(--border);
-}
+.view-all-link::before,.view-all-link::after { display:none; } /* no side lines */
 
 /* ══════════════════════════════════════
    03 — SOUND
@@ -543,9 +540,7 @@ nav.nav-hidden {
   font-size:.58rem; letter-spacing:.3em; color:var(--cyan);
   display:flex; align-items:center; justify-content:center; gap:14px;
 }
-.sound-sc-link::before,.sound-sc-link::after {
-  content:''; flex:1; max-width:60px; height:1px; background:var(--border);
-}
+.sound-sc-link::before,.sound-sc-link::after { display:none; } /* no side lines */
 
 /* Custom dark player (SoundCloud-style, driven by the SoundCloud Widget API) */
 .scp{position:relative;display:grid;grid-template-columns:154px minmax(0,1fr);gap:0 18px;padding:12px;border:1px solid var(--border-thin);background:#050c0f;text-align:left}

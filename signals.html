@@ -232,7 +232,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 }
 .signals-grid {
   display:grid; grid-template-columns:repeat(3,1fr);
-  gap:10px;
+  gap:10px; padding:0; /* cards line up with the big video frame */
 }
 .sig-arrow {
   position:absolute; top: 42%; transform:translateY(-50%);
@@ -474,8 +474,6 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
   <!-- Grid of 4 cards with carousel arrows -->
   <div class="carousel-wrap">
     <div class="arrow-row">
-    <div class="sig-arrow left" id="sigArrowLeft">&#8249;</div>
-    <div class="sig-arrow right" id="sigArrowRight">&#8250;</div>
 
     <div class="signals-grid" id="signalsGrid">
       <div class="signal-card active-card reveal" data-index="0" data-name="LASER TRACKING" data-dur="" data-vimeo="https://vimeo.com/1246034810">
@@ -652,24 +650,16 @@ function activateCard(idx) {
     heroThumb.insertBefore(wrapper, heroThumb.firstChild);
     heroThumb.classList.remove('switching');
   }, 250);
-
-  /* On mobile: show 2 cards at a time — scroll grid */
-  if(window.innerWidth <= 768){
-    const step = Math.floor(idx / 2) * 2;
-    cards.forEach((c, i) => {
-      c.style.display = (i >= step && i < step + 2) ? '' : 'none';
-    });
-  } else {
-    cards.forEach(c => c.style.display = '');
-  }
 }
 
-/* Card click */
-cards.forEach((card, i) => card.addEventListener('click', () => activateCard(i)));
+/* Card click — if the big video is off screen, scroll up to it */
+function showHero(){
+  const nav = document.querySelector('nav');
+  const top = heroThumb.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8;
+  if(top < 0) window.scrollBy({top, behavior:'smooth'});
+}
+cards.forEach((card, i) => card.addEventListener('click', () => { activateCard(i); showHero(); }));
 
-/* Arrows */
-document.getElementById('sigArrowLeft').addEventListener('click',  () => activateCard(activeIdx - 1));
-document.getElementById('sigArrowRight').addEventListener('click', () => activateCard(activeIdx + 1));
 
 /* ── Vimeo: plays inside the big window (with sound) ── */
 function vimeoEmbed(url){
@@ -706,7 +696,7 @@ function playVideo(idx){
 
 /* Play: big hero button plays the active video, card ▶ plays its own */
 document.querySelector('.play-circle').addEventListener('click', () => playVideo(activeIdx));
-cards.forEach((card, i) => card.querySelector('.signal-play').addEventListener('click', e => { e.stopPropagation(); playVideo(i); }));
+cards.forEach((card, i) => card.querySelector('.signal-play').addEventListener('click', e => { e.stopPropagation(); playVideo(i); showHero(); }));
 
 /* Thumbnail + duration pulled from Vimeo (SVG stays if it fails) */
 cards.forEach((card, i) => {
@@ -735,10 +725,6 @@ cards.forEach((card, i) => {
     .catch(() => {});
 });
 
-/* Init */
-if(window.innerWidth <= 768){
-  cards.forEach((c, i) => { if(i >= 2) c.style.display = 'none'; });
-}
 
 /* Vimeo tells us when its sound is turned on */
 function vimeoListen(f){

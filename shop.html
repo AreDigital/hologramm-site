@@ -218,7 +218,17 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 .shop-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:linear-gradient(135deg,#041216 0%,#061a1f 60%,#040e11 100%); }
 .shop-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.85; transition:opacity .3s, transform .4s; }
 .shop-card:hover .shop-thumb img { opacity:1; transform:scale(1.04); }
-.shop-new { position:absolute; left:8px; top:8px; z-index:2; background:var(--cyan); color:var(--bg); font-size:.5rem; letter-spacing:.16em; padding:2px 6px; }
+.shop-badges { position:absolute; left:8px; top:8px; z-index:2; display:flex; gap:6px; }
+.shop-new { background:var(--cyan); color:var(--bg); font-size:.5rem; letter-spacing:.16em; padding:2px 6px; }
+.shop-vbadge { background:rgba(2,6,8,.75); border:1px solid var(--cyan); color:var(--cyan); font-size:.5rem; letter-spacing:.16em; padding:1px 6px; }
+/* Version buttons (GOLD / MONO …) in the big panel and the phone window */
+.shop-vers { display:flex; gap:8px; flex-wrap:wrap; }
+.shop-vers:empty { display:none; }
+.shop-ver { height:34px; padding:0 16px; border:1px solid var(--border); background:transparent; color:var(--white-dim); font-family:var(--font-mono); font-size:.58rem; letter-spacing:.2em; cursor:none; transition:.2s; }
+.shop-ver:hover { border-color:var(--cyan); color:var(--cyan); }
+.shop-ver.on { background:rgba(0,229,255,.13); border-color:var(--cyan); color:var(--cyan); }
+.vmodal-vers { padding:12px 12px 0; background:#030d11; }
+.vmodal-vers:empty { display:none; }
 .shop-dur { position:absolute; right:8px; bottom:8px; z-index:2; font-size:.56rem; color:rgba(238,245,247,.7); background:rgba(2,6,8,.7); padding:2px 6px; }
 .shop-dur:empty { display:none; }
 .shop-info { padding:12px; display:flex; flex-direction:column; gap:12px; border-top:1px solid rgba(0,229,255,.2); }
@@ -308,6 +318,8 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   .shop-bar { margin-top:20px; flex-direction:column; align-items:flex-start; gap:10px; }
   .shop-chips { flex-wrap:nowrap; overflow-x:auto; max-width:100%; padding-bottom:2px; }
   .shop-chip { flex:0 0 auto; font-size:.5rem; letter-spacing:.12em; padding:0 12px; }
+  .shop-ver { height:32px; font-size:.5rem; letter-spacing:.16em; padding:0 14px; }
+  .shop-new, .shop-vbadge { font-size:.42rem; letter-spacing:.12em; }
   .shop-count { font-size:.5rem; letter-spacing:.14em; }
   .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .shop-info { padding:10px 8px 8px; gap:8px; }
@@ -429,6 +441,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
         <div class="shop-kicker">VISUAL LOOP</div>
         <h2 class="shop-hero-name" id="shopHeroName"></h2>
         <p class="shop-hero-desc" id="shopHeroDesc"></p>
+        <div class="shop-vers" id="shopVers"></div>
         <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span>SEAMLESS LOOP</span><span id="shopHeroTagDur"></span></div>
         <div class="shop-buyrow">
           <div class="shop-hero-price" id="shopHeroPrice"></div>
@@ -470,6 +483,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
     <div class="vmodal-frame">
       <iframe id="vModalFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
     </div>
+    <div class="shop-vers vmodal-vers" id="vModalVers"></div>
     <div class="vmodal-buy">
       <span class="vmodal-name" id="vModalName"></span>
       <a class="shop-hero-buy" id="vModalBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
@@ -490,12 +504,15 @@ HOLO.page(function(P){
    price:   e.g. '$5'   ·   style: particles / geometric / glitch / lines (used by the filters)
    isNew:   true shows the NEW tag   ·   thumb: optional picture (if empty, Vimeo's picture is used)
    en / es: short description in each language
+   versions: optional, for a loop sold with several versions → buttons to switch the preview
+             e.g. versions:[ { label:'GOLD', vimeo:'…' }, { label:'MONO', vimeo:'…' } ]
 ════════════════════════════════════ */
 const PRODUCTS = [
   { name:'ALTER EGO', vimeo:'https://vimeo.com/1235620271', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/02_iljp3e.png', en:'', es:'' },
   { name:'FRACTURE',  vimeo:'https://vimeo.com/1235620273', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936604/03_draadu.png', en:'', es:'' },
   { name:'PHANTOM',   vimeo:'https://vimeo.com/1235620272', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/04_cxmmnu.png', en:'', es:'' },
   { name:'AFTERWALK', vimeo:'https://vimeo.com/1254485065', gumroad:'https://hologramm.gumroad.com/l/afterwalk', price:'$12', style:'', isNew:true, thumb:'',
+    versions:[ { label:'GOLD', vimeo:'https://vimeo.com/1254485065' }, { label:'MONO', vimeo:'https://vimeo.com/1254489918' } ],
     en:'A zombie figure drags itself forward with a persistence trail. Two versions included: GOLD and MONO.',
     es:'Una figura zombi avanza arrastrándose con una estela de persistencia. Incluye dos versiones: GOLD y MONO.' }
 ];
@@ -526,6 +543,20 @@ function buyUrl(p){ return p.gumroad ? p.gumroad + (p.gumroad.indexOf('?') >= 0 
 function priceOf(p){ return p.price || '[PRICE]'; }
 function descOf(p){ return (lang === 'es' ? p.es : p.en) || '[SHORT DESCRIPTION]'; }
 function track(ev, p){ if(window.fbq) try { fbq('track', ev, { content_name:p.name, content_type:'product' }); } catch(e){} }
+function vimeoOf(p){ return p.versions ? p.versions[p.ver || 0].vimeo : p.vimeo; }
+function thumbOf(p){ return p.versions ? (p.versions[p.ver || 0].thumb || p.thumb) : p.thumb; }
+/* Buttons GOLD / MONO …: switch the preview video of the selected loop */
+function renderVers(el, p, onPick){
+  el.innerHTML = '';
+  if(!p.versions) return;
+  p.versions.forEach((v,i)=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'shop-ver' + ((p.ver || 0) === i ? ' on' : '');
+    b.textContent = v.label;
+    b.addEventListener('click', ()=>{ if((p.ver || 0) === i) return; p.ver = i; track('ViewContent', p); onPick(); });
+    el.appendChild(b);
+  });
+}
 function list(){ return filter === 'all' ? items : items.filter(p => p.style === filter); }
 
 /* ── Big panel ── */
@@ -538,8 +569,14 @@ function renderHero(){
   const tag = document.getElementById('shopHeroTagDur');
   tag.textContent = p.dur; tag.style.display = p.dur ? '' : 'none';
   document.getElementById('shopHeroBuy').href = buyUrl(p);
-  if(p.thumb){ heroImg.style.display = ''; if(heroImg.getAttribute('src') !== p.thumb) heroImg.src = p.thumb; heroImg.alt = p.name; }
+  const th = thumbOf(p);
+  if(th){ heroImg.style.display = ''; if(heroImg.getAttribute('src') !== th) heroImg.src = th; heroImg.alt = p.name; }
   else heroImg.style.display = 'none';
+  renderVers(document.getElementById('shopVers'), p, ()=>{
+    const wasPlaying = media.classList.contains('playing');
+    renderHero();
+    if(wasPlaying) playInline();
+  });
 }
 
 /* ── Filters, count, cards, LOAD MORE ── */
@@ -561,7 +598,10 @@ function render(){
     '<div class="shop-card' + (p === sel ? ' active' : '') + '" data-id="' + p.id + '">' +
       '<div class="shop-thumb">' +
         (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">' : '') +
-        (p.isNew ? '<span class="shop-new">' + t('NEW','NUEVO') + '</span>' : '') +
+        ((p.isNew || p.versions) ? '<span class="shop-badges">' +
+          (p.isNew ? '<span class="shop-new">' + t('NEW','NUEVO') + '</span>' : '') +
+          (p.versions ? '<span class="shop-vbadge">' + p.versions.length + ' ' + t('VERSIONS','VERSIONES') + '</span>' : '') +
+        '</span>' : '') +
         '<span class="shop-dur">' + esc(p.dur) + '</span>' +
       '</div>' +
       '<div class="shop-info">' +
@@ -616,7 +656,7 @@ function stopInline(){
 }
 function playInline(){
   /* On phones the browser blocks sound on autoplay: the viewer taps Vimeo's own play button (sound on) */
-  const src = vimeoEmbed(sel.vimeo, !(TOUCH || isPhone()));
+  const src = vimeoEmbed(vimeoOf(sel), !(TOUCH || isPhone()));
   if(!src) return;
   stopInline();
   const f = document.createElement('iframe');
@@ -633,9 +673,10 @@ document.getElementById('shopHeroPlay').addEventListener('click', ()=>{ track('V
 const vModal = document.getElementById('vModal');
 const vModalFrame = document.getElementById('vModalFrame');
 function openModal(p){
-  const src = vimeoEmbed(p.vimeo, 'muted');
+  const src = vimeoEmbed(vimeoOf(p), 'muted');
   if(!src) return;
   vModalFrame.src = src;
+  renderVers(document.getElementById('vModalVers'), p, ()=>{ openModal(p); renderHero(); });
   document.getElementById('vModalName').textContent = p.name + ' · ' + priceOf(p);
   document.getElementById('vModalBuy').href = buyUrl(p);
   vModal.classList.add('open');
@@ -687,6 +728,17 @@ items.forEach(p=>{
       render(); renderHero();
     })
     .catch(()=>{});
+});
+
+/* Each version's picture, for the big panel */
+items.forEach(p=>{
+  if(!p.versions) return;
+  p.versions.forEach(v=>{
+    fetch('https://vimeo.com/api/oembed.json?width=1280&url=' + encodeURIComponent(v.vimeo))
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(d=>{ if(!P.alive) return; if(d.thumbnail_url){ v.thumb = d.thumbnail_url; renderHero(); } })
+      .catch(()=>{});
+  });
 });
 
 /* Language: cards and panel are redrawn in the chosen language */

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate"><!-- no browser translate prompt: the site has its own ES/EN button -->
+<link rel="icon" href="https://res.cloudinary.com/djjz6wmfz/image/upload/v1779607464/favicon_holo2_tdq0ef.jpg" type="image/jpeg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020608">
+<title>HOLOGRAMM Shop | 4K Visual Loops for VJ</title>
+<meta name="description" content="Visual loops for VJ by HOLOGRAMM: 4K audiovisual pieces from Medellín, Colombia. Preview each loop and download it through Gumroad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.07);
+  --cyan-mid: rgba(0,229,255,0.65);
+  --white: #eef5f7;
+  --white-dim: rgba(238,245,247,0.65);
+  --bg: #020608;
+  --border: rgba(0,229,255,0.42);
+  --border-thin: rgba(0,229,255,0.34);
+  --grid: rgba(0,229,255,0.035);
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+html { font-size:112.5%; } /* global text size: 18px base on desktop */
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-mono);
+  overflow-x: hidden;
+  cursor: none;
+  font-size: 17px;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; }
+
+/* ── Side vignette ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(to right, rgba(2,6,8,0.7) 0%, transparent 12%, transparent 88%, rgba(2,6,8,0.7) 100%);
+}
+
+/* ── BG layers ── */
+#field { position:fixed; inset:0; z-index:0; pointer-events:none; }
+.grid-overlay {
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, transparent 100%);
+}
+.scanlines {
+  position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.3;
+  background: repeating-linear-gradient(to bottom, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+}
+.noise {
+  position:fixed; inset:0; z-index:3; pointer-events:none; opacity:.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+
+/* ── Cursor ── */
+#cursor {
+  position:fixed; width:7px; height:7px;
+  background:var(--cyan); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:screen;
+  transition: width .15s, height .15s;
+}
+#cursor-ring {
+  position:fixed; width:34px; height:34px;
+  border:1px solid var(--cyan-mid); border-radius:50%;
+  pointer-events:none; z-index:9998;
+  transform:translate(-50%,-50%);
+  transition: width .35s cubic-bezier(.23,1,.32,1), height .35s cubic-bezier(.23,1,.32,1), border-color .3s;
+}
+#cursor-glow {
+  position:fixed; width:380px; height:380px;
+  background: radial-gradient(circle, rgba(0,229,255,0.09) 0%, transparent 65%);
+  pointer-events:none; z-index:9997;
+  transform:translate(-50%,-50%);
+}
+body.hovering #cursor { width:11px; height:11px; }
+body.hovering #cursor-ring { width:52px; height:52px; border-color:var(--cyan); }
+
+/* ── Nav ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background: rgba(2,6,8,0.97);
+  border-bottom: 1px solid rgba(0,229,255,0.12);
+  display:flex; align-items:stretch; justify-content:center;
+  transition: transform .35s cubic-bezier(.23,1,.32,1), opacity .35s ease;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
+.nav-inner {
+  width:100%; max-width:1080px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 18px 0;
+}
+.nav-logo {
+  font-family:var(--font-display); font-weight:700;
+  font-size:.88rem; letter-spacing:.25em; color:var(--white);
+}
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a {
+  font-size:.72rem; letter-spacing:.2em;
+  color:rgba(238,245,247,0.7);
+  transition:color .2s; position:relative;
+}
+.nav-links a:hover, .nav-links a.active { color:var(--cyan); }
+.nav-links a.active::after {
+  content:''; position:absolute; bottom:-4px; left:0; right:0;
+  height:1px; background:var(--cyan);
+}
+.nav-right { display:flex; align-items:center; gap:20px; }
+.lang-btn {
+  font-family:var(--font-mono); font-size:.55rem;
+  letter-spacing:.2em; color:var(--cyan);
+  background:transparent; border:1px solid var(--border);
+  padding:6px 14px; cursor:none;
+  transition: background .25s, color .25s;
+}
+.lang-btn:hover { background:var(--cyan); color:var(--bg); }
+.nav-hamburger { display:none; flex-direction:column; gap:5px; cursor:none; }
+.nav-hamburger span { width:22px; height:1px; background:var(--white); display:block; }
+
+/* ── Page wrap ── */
+.page-wrap {
+  max-width:1080px; margin:0 auto;
+  position:relative; z-index:10;
+  padding: 100px 0 40px;
+  display:flex; flex-direction:column; gap:10px;
+}
+
+/* ── Section wrap ── */
+.section-wrap { position:relative; z-index:10; border:1px solid var(--border-thin); }
+
+/* ── Section header ── */
+.sec-head { text-align:center; padding:48px 0 32px; }
+.sec-title-wrap { display:inline-flex; align-items:center; gap:16px; }
+.sec-bracket { font-size:1.8rem; color:var(--border); font-family:var(--font-mono); line-height:1; }
+.sec-title {
+  font-family:var(--font-display); font-weight:700;
+  font-size:clamp(1.1rem,2.5vw,1.6rem); letter-spacing:.28em;
+}
+.sec-sub { margin-top:10px; font-size:.85rem; letter-spacing:.18em; color:var(--cyan); }
+
+/* ══════════════════════════
+   SHOP
+══════════════════════════ */
+.shop-inner { padding:0 40px 48px; }
+
+/* Big panel: the loop being looked at */
+.shop-hero {
+  display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  border:1px solid var(--cyan-mid);
+  background:linear-gradient(135deg,#041216 0%,#061a1f 60%,#040e11 100%);
+  box-shadow:0 0 22px rgba(0,229,255,.18);
+}
+.shop-hero-media {
+  position:relative; aspect-ratio:16/9; overflow:hidden;
+  background:#030d11; border-right:1px solid var(--border-thin);
+  display:flex; align-items:center; justify-content:center;
+}
+.shop-hero-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.9; }
+.shop-hero-play {
+  position:relative; z-index:3; width:52px; height:52px; border-radius:50%;
+  border:1px solid var(--white-dim); background:rgba(2,6,8,0.5); color:var(--white);
+  cursor:none; transition:.25s;
+}
+.shop-hero-play::before { content:""; position:absolute; left:21.7px; top:18.5px; border-left:10px solid currentColor; border-top:6.5px solid transparent; border-bottom:6.5px solid transparent; }
+.shop-hero-play:hover { border-color:var(--cyan); color:var(--cyan); }
+.shop-hero-dur { position:absolute; right:16px; bottom:14px; z-index:3; font-size:.55rem; letter-spacing:.12em; color:rgba(216,232,236,0.6); }
+.shop-player { position:absolute; inset:0; width:100%; height:100%; border:0; z-index:4; background:#000; }
+.shop-hero-media.playing .shop-hero-play, .shop-hero-media.playing .shop-hero-dur { display:none; }
+
+.shop-hero-info { padding:28px 28px; display:flex; flex-direction:column; justify-content:center; gap:14px; min-width:0; }
+.shop-kicker { font-size:.6rem; letter-spacing:.24em; color:var(--cyan); }
+.shop-hero-name { font-family:var(--font-display); font-weight:500; font-size:1.3rem; letter-spacing:.14em; line-height:1.3; }
+.shop-hero-desc { font-size:.74rem; line-height:1.8; color:var(--white-dim); }
+.shop-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.shop-tags span { border:1px solid var(--border-thin); padding:5px 10px; font-size:.56rem; letter-spacing:.16em; color:rgba(238,245,247,.75); }
+.shop-buyrow { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:4px; flex-wrap:wrap; }
+.shop-hero-price { font-family:var(--font-display); font-size:1.15rem; }
+.shop-hero-buy {
+  background:var(--cyan); color:var(--bg); height:46px; padding:0 24px;
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:.66rem; letter-spacing:.22em; cursor:none; transition:background .25s;
+}
+.shop-hero-buy:hover { background:#7df3ff; }
+.shop-secure { font-size:.56rem; letter-spacing:.12em; color:rgba(238,245,247,.5); }
+
+/* Filters (they appear by themselves when there are more than 12 loops) + count */
+.shop-bar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-top:24px; }
+.shop-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.shop-chip {
+  background:transparent; border:1px solid var(--border-thin); color:rgba(238,245,247,.75);
+  font-size:.58rem; letter-spacing:.18em; padding:0 16px; height:44px; cursor:none;
+  transition:border-color .2s, color .2s, background .2s;
+}
+.shop-chip:hover { border-color:var(--cyan); color:var(--cyan); }
+.shop-chip.on { background:rgba(0,229,255,.13); border-color:var(--cyan); color:var(--cyan); }
+.shop-count { font-size:.58rem; letter-spacing:.16em; color:rgba(238,245,247,.5); }
+
+/* Cards */
+.shop-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.shop-card { border:1px solid var(--border-thin); background:#030d11; display:flex; flex-direction:column; transition:border-color .3s, box-shadow .3s; }
+.shop-card:hover { border-color:var(--cyan-mid); }
+.shop-card.active { border-color:var(--cyan); box-shadow:0 0 18px rgba(0,229,255,0.38), inset 0 0 12px rgba(0,229,255,0.1); }
+.shop-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:linear-gradient(135deg,#041216 0%,#061a1f 60%,#040e11 100%); }
+.shop-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.85; transition:opacity .3s, transform .4s; }
+.shop-card:hover .shop-thumb img { opacity:1; transform:scale(1.04); }
+.shop-new { position:absolute; left:8px; top:8px; z-index:2; background:var(--cyan); color:var(--bg); font-size:.5rem; letter-spacing:.16em; padding:2px 6px; }
+.shop-dur { position:absolute; right:8px; bottom:8px; z-index:2; font-size:.56rem; color:rgba(238,245,247,.7); background:rgba(2,6,8,.7); padding:2px 6px; }
+.shop-dur:empty { display:none; }
+.shop-info { padding:12px; display:flex; flex-direction:column; gap:12px; border-top:1px solid rgba(0,229,255,.2); }
+.shop-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; min-width:0; }
+.shop-name { font-size:.68rem; letter-spacing:.14em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.shop-price { font-size:.62rem; color:var(--white-dim); white-space:nowrap; }
+.shop-btns { display:flex; gap:8px; }
+.shop-prev, .shop-buy {
+  flex:1; height:44px; display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:.56rem; letter-spacing:.18em; cursor:none;
+}
+.shop-prev { background:transparent; border:1px solid var(--border); color:rgba(238,245,247,.85); transition:border-color .2s, color .2s; }
+.shop-prev:hover { border-color:var(--cyan); color:var(--cyan); }
+.shop-buy { background:var(--cyan); color:var(--bg); transition:background .25s; }
+.shop-buy:hover { background:#7df3ff; }
+
+.shop-more-wrap { display:flex; justify-content:center; margin-top:24px; }
+.shop-more {
+  background:rgba(0,229,255,.08); border:1px solid var(--cyan); color:var(--cyan);
+  font-size:.62rem; letter-spacing:.28em; padding:0 36px; height:46px; cursor:none;
+  transition:background .25s, color .25s;
+}
+.shop-more:hover { background:var(--cyan); color:var(--bg); }
+
+/* Video window over the page (phones: PREVIEW opens here and closing it keeps your place) */
+.vmodal {
+  position:fixed; inset:0; z-index:9000;
+  background:rgba(2,6,8,0.92);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center;
+  padding:24px;
+}
+.vmodal.open { display:flex; animation:vFade .3s ease; }
+@keyframes vFade { from{opacity:0} to{opacity:1} }
+.vmodal-box { position:relative; width:100%; max-width:min(1080px, calc((100vh - 120px) * 16 / 9)); border:1px solid var(--cyan-mid); background:#000; }
+.vmodal-frame { position:relative; width:100%; aspect-ratio:16/9; }
+.vmodal-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+.vmodal-close {
+  position:absolute; top:-46px; right:-1px; width:36px; height:36px;
+  background:rgba(0,229,255,0.08); border:1px solid var(--cyan-mid);
+  color:var(--cyan); font-family:var(--font-mono); font-size:.9rem; cursor:none;
+}
+.vmodal-buy { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:#030d11; border-top:1px solid var(--border-thin); }
+.vmodal-name { font-size:.66rem; letter-spacing:.14em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ── Reveal ── */
+.reveal { opacity:0; transform:translateY(22px); transition: opacity .9s ease, transform .9s ease; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* ── Footer ── */
+.footer-bar {
+  border-top:0; /* the section frame already closes the page */
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 20px; font-size:.65rem; letter-spacing:.12em;
+  color:rgba(238,245,247,0.7); margin:0;
+}
+.footer-freq-bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
+.fb {
+  width:2px; background:var(--cyan); opacity:.35; border-radius:1px;
+  animation: barPulse var(--d,.8s) ease-in-out infinite alternate;
+  animation-delay:var(--dl,0s);
+}
+@keyframes barPulse { from{height:2px;opacity:.15} to{height:var(--h,10px);opacity:.6} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+
+/* ── Responsive ── */
+@media(max-width:1120px){
+  .page-wrap { padding:100px 12px 40px; }
+  nav .nav-inner { padding:18px 16px; }
+}
+@media(max-width:900px){
+  .shop-hero { grid-template-columns:1fr; }
+  .shop-hero-media { border-right:0; border-bottom:1px solid var(--border-thin); }
+  .shop-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:768px){
+  html { font-size:125%; } /* global text size: 20px base on mobile */
+  .page-wrap { padding:90px 8px 32px; }
+  .lang-btn { padding:4px 7px; letter-spacing:.1em; }
+  .shop-inner { padding:0 8px 32px; }
+  .shop-hero-info { padding:20px 16px; gap:12px; }
+  .shop-hero-name { font-size:1.05rem; letter-spacing:.12em; }
+  .shop-hero-desc { font-size:.68rem; }
+  .shop-tags span { padding:4px 8px; font-size:.5rem; letter-spacing:.14em; }
+  .shop-hero-buy { font-size:.6rem; letter-spacing:.2em; padding:0 18px; }
+  .shop-hero-price { font-size:.95rem; }
+  .shop-bar { margin-top:20px; flex-direction:column; align-items:flex-start; gap:10px; }
+  .shop-chips { flex-wrap:nowrap; overflow-x:auto; max-width:100%; padding-bottom:2px; }
+  .shop-chip { flex:0 0 auto; font-size:.5rem; letter-spacing:.12em; padding:0 12px; }
+  .shop-count { font-size:.5rem; letter-spacing:.14em; }
+  .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .shop-info { padding:10px 8px 8px; gap:8px; }
+  .shop-name { font-size:.56rem; letter-spacing:.1em; }
+  .shop-price { font-size:.52rem; }
+  .shop-btns { gap:6px; }
+  .shop-prev, .shop-buy { font-size:.5rem; letter-spacing:.1em; }
+  .shop-more-wrap { margin-top:16px; }
+  .shop-more { width:100%; font-size:.56rem; letter-spacing:.24em; }
+  .vmodal { padding:12px; }
+  .vmodal-close { top:-44px; }
+  .sec-title { font-size:clamp(.9rem,4vw,1.3rem); letter-spacing:.15em; }
+  .sec-sub { font-size:.78rem; }
+  .sec-head { padding-top:24px; }
+  .footer-bar { flex-direction:column; align-items:center; gap:6px; text-align:center; font-size:.45rem; }
+  .footer-freq-bars { order:1; margin-bottom:16px; }
+  .footer-bar span:first-child { order:2; }
+  .footer-bar span:last-child { order:3; margin-top:0; }
+}
+
+/* ── Mobile menu: links always visible, centered under the logo (no hamburger) ── */
+@media(max-width:768px){
+  .nav-inner { flex-direction:column; align-items:center; gap:22px; padding:14px 12px 10px; position:relative; }
+  nav .nav-inner { padding:14px 12px 12px; }
+  .nav-logo { position:static; transform:none; margin:0; }
+  .nav-logo img { height:34px !important; } /* bigger logo on mobile */
+  .nav-right { position:absolute; right:12px; top:19px; margin:0; }
+  .nav-hamburger { display:none; }
+  .nav-links { display:flex; flex-direction:row; justify-content:center; gap:14px; width:100%; }
+  .nav-links a { font-size:.74rem; font-weight:600; letter-spacing:.12em; padding:8px 0; display:inline-block; }
+  .nav-links a.active::after { bottom:3px; }
+  .page-wrap { padding-top:142px; }
+}
+
+/* Touch screens: hide the custom cursor */
+html.touch #cursor, html.touch #cursor-ring, html.touch #cursor-glow { display:none; }
+/* Touch screens: a tap must not leave a menu link lit (only the current page stays cyan) */
+html.touch .nav-links a:not(.active):hover { color:rgba(238,245,247,0.7); }
+
+/* Page change: dark background from the first instant + very short, soft fade between pages */
+html { background:#020608; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+</style>
+<link rel="canonical" href="https://hologramm.live/shop">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2090504988296950');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- BG -->
+<canvas id="field"></canvas>
+<div class="grid-overlay"></div>
+<div class="scanlines"></div>
+<div class="noise"></div>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-glow"></div>
+
+<!-- NAV -->
+<nav>
+<div class="nav-inner">
+  <a class="nav-logo" href="/"><img src="https://res.cloudinary.com/djjz6wmfz/image/upload/v1779607464/logo_websitepng_lok6q8.png" alt="HOLOGRAMM" style="height:28px; width:auto; display:block;"></a>
+  <ul class="nav-links">
+    <li><a href="/" data-en="HOME" data-es="INICIO">HOME</a></li>
+    <li><a href="/presskit" data-en="PRESSKIT" data-es="PRESSKIT">PRESSKIT</a></li>
+    <li><a href="/signals" data-en="SIGNALS" data-es="SEÑALES">SIGNALS</a></li>
+    <li><a href="/shop" class="active" data-en="SHOP" data-es="SHOP">SHOP</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-btn" id="langBtn" aria-label="Language">ES</button>
+    <div class="nav-hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+</nav>
+
+<!-- PAGE WRAP -->
+<div class="page-wrap">
+
+<div class="section-wrap" id="shop">
+
+  <div class="sec-head reveal">
+    <div class="sec-title-wrap">
+      <span class="sec-bracket">[</span>
+      <h1 class="sec-title" data-en="S H O P" data-es="S H O P">S H O P</h1>
+      <span class="sec-bracket">]</span>
+    </div>
+    <p class="sec-sub" data-en="VISUAL LOOPS" data-es="VISUAL LOOPS">VISUAL LOOPS</p>
+  </div>
+
+  <div class="shop-inner">
+    <!-- Big panel -->
+    <div class="shop-hero reveal">
+      <div class="shop-hero-media" id="shopMedia">
+        <img id="shopHeroImg" alt="" onerror="this.style.display='none'">
+        <button type="button" class="shop-hero-play" id="shopHeroPlay" aria-label="Play"></button>
+        <span class="shop-hero-dur" id="shopHeroDur"></span>
+      </div>
+      <div class="shop-hero-info">
+        <div class="shop-kicker">VISUAL LOOP</div>
+        <h2 class="shop-hero-name" id="shopHeroName"></h2>
+        <p class="shop-hero-desc" id="shopHeroDesc"></p>
+        <div class="shop-tags"><span>4K</span><span>MP4</span><span>SEAMLESS LOOP</span><span id="shopHeroTagDur"></span></div>
+        <div class="shop-buyrow">
+          <div class="shop-hero-price" id="shopHeroPrice"></div>
+          <a class="shop-hero-buy" id="shopHeroBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="shop-secure" data-en="SECURE CHECKOUT · GUMROAD" data-es="PAGO SEGURO · GUMROAD">SECURE CHECKOUT · GUMROAD</div>
+      </div>
+    </div>
+
+    <!-- Filters + count -->
+    <div class="shop-bar">
+      <div class="shop-chips" id="shopChips"></div>
+      <div class="shop-count" id="shopCount"></div>
+    </div>
+
+    <!-- Cards -->
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <div class="shop-more-wrap" id="shopMoreWrap">
+      <button type="button" class="shop-more" id="shopMore" data-en="LOAD MORE" data-es="CARGAR MÁS">LOAD MORE</button>
+    </div>
+  </div>
+
+</div><!-- /.section-wrap -->
+
+<!-- Footer -->
+<div class="footer-bar">
+  <span data-en="© HOLOGRAMM 2025 / ALL RIGHTS RESERVED" data-es="© HOLOGRAMM 2025 / TODOS LOS DERECHOS RESERVADOS">© HOLOGRAMM 2025 / ALL RIGHTS RESERVED</span>
+  <div class="footer-freq-bars" id="footerBars"></div>
+  <span data-en="AUDIOVISUAL SYSTEM / FREQUENCY IN MOTION" data-es="AUDIOVISUAL SYSTEM / FREQUENCY IN MOTION">AUDIOVISUAL SYSTEM / FREQUENCY IN MOTION</span>
+</div>
+
+</div><!-- /.page-wrap -->
+
+<!-- Video window (phones) -->
+<div class="vmodal" id="vModal" aria-hidden="true">
+  <div class="vmodal-box">
+    <button class="vmodal-close" id="vModalClose" aria-label="Close">✕</button>
+    <div class="vmodal-frame">
+      <iframe id="vModalFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="vmodal-buy">
+      <span class="vmodal-name" id="vModalName"></span>
+      <a class="shop-hero-buy" id="vModalBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</div>
+
+<script src="/site.js"></script>
+<script data-page>
+/* SHOP — code of this page only (the shared parts are in site.js) */
+HOLO.page(function(P){
+
+/* ════════════════════════════════════
+   PRODUCTS — add each new loop at the END of this list (the page shows the newest first).
+   name:    loop name (always in English)
+   vimeo:   Vimeo link of the preview video
+   gumroad: Gumroad product link (the page adds ?wanted=true by itself → goes straight to payment)
+   price:   e.g. '$5'   ·   style: particles / geometric / glitch / lines (used by the filters)
+   isNew:   true shows the NEW tag   ·   thumb: optional picture (if empty, Vimeo's picture is used)
+   en / es: short description in each language
+════════════════════════════════════ */
+const PRODUCTS = [
+  { name:'BLOOM',     vimeo:'https://vimeo.com/1235620274', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/01_chfnpc.png', en:'', es:'' },
+  { name:'ALTER EGO', vimeo:'https://vimeo.com/1235620271', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/02_iljp3e.png', en:'', es:'' },
+  { name:'FRACTURE',  vimeo:'https://vimeo.com/1235620273', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936604/03_draadu.png', en:'', es:'' },
+  { name:'PHANTOM',   vimeo:'https://vimeo.com/1235620272', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/04_cxmmnu.png', en:'', es:'' }
+];
+const SHOP_HOME   = 'https://hologramm.gumroad.com/';  /* used while a loop has no Gumroad link yet */
+const PAGE_SIZE   = 8;                                  /* cards shown at first, and added by LOAD MORE */
+const FILTERS_FROM = 13;                                /* the style filters appear from this many loops */
+const STYLES = [
+  { id:'all',       en:'ALL',       es:'TODOS' },
+  { id:'particles', en:'PARTICLES', es:'PARTICLES' },
+  { id:'geometric', en:'GEOMETRIC', es:'GEOMETRIC' },
+  { id:'glitch',    en:'GLITCH',    es:'GLITCH' },
+  { id:'lines',     en:'LINES',     es:'LINES' }
+];
+
+const items = PRODUCTS.map((p,i)=>Object.assign({ id:i, dur:'' }, p)).reverse();   /* newest first */
+let filter = 'all', shown = PAGE_SIZE, sel = items[0];
+
+const grid = document.getElementById('shopGrid');
+const chipsEl = document.getElementById('shopChips');
+const countEl = document.getElementById('shopCount');
+const moreWrap = document.getElementById('shopMoreWrap');
+const media = document.getElementById('shopMedia');
+const heroImg = document.getElementById('shopHeroImg');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isPhone = () => window.innerWidth <= 768;
+
+function buyUrl(p){ return p.gumroad ? p.gumroad + (p.gumroad.indexOf('?') >= 0 ? '&' : '?') + 'wanted=true' : SHOP_HOME; }
+function priceOf(p){ return p.price || '[PRICE]'; }
+function descOf(p){ return (lang === 'es' ? p.es : p.en) || '[SHORT DESCRIPTION]'; }
+function track(ev, p){ if(window.fbq) try { fbq('track', ev, { content_name:p.name, content_type:'product' }); } catch(e){} }
+function list(){ return filter === 'all' ? items : items.filter(p => p.style === filter); }
+
+/* ── Big panel ── */
+function renderHero(){
+  const p = sel; if(!p) return;
+  document.getElementById('shopHeroName').textContent = p.name;
+  document.getElementById('shopHeroDesc').textContent = descOf(p);
+  document.getElementById('shopHeroPrice').textContent = priceOf(p);
+  document.getElementById('shopHeroDur').textContent = p.dur;
+  const tag = document.getElementById('shopHeroTagDur');
+  tag.textContent = p.dur; tag.style.display = p.dur ? '' : 'none';
+  document.getElementById('shopHeroBuy').href = buyUrl(p);
+  if(p.thumb){ heroImg.style.display = ''; if(heroImg.getAttribute('src') !== p.thumb) heroImg.src = p.thumb; heroImg.alt = p.name; }
+  else heroImg.style.display = 'none';
+}
+
+/* ── Filters, count, cards, LOAD MORE ── */
+function render(){
+  const L = list();
+  chipsEl.innerHTML = '';
+  if(items.length >= FILTERS_FROM){
+    STYLES.forEach(s=>{
+      if(s.id !== 'all' && !items.some(p => p.style === s.id)) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'shop-chip' + (filter === s.id ? ' on' : '');
+      b.textContent = t(s.en, s.es);
+      b.addEventListener('click', ()=>{ filter = s.id; shown = PAGE_SIZE; render(); });
+      chipsEl.appendChild(b);
+    });
+  }
+  countEl.textContent = L.length + ' LOOPS · ' + t('NEWEST FIRST', 'LO MÁS NUEVO PRIMERO');
+  grid.innerHTML = L.slice(0, shown).map(p =>
+    '<div class="shop-card' + (p === sel ? ' active' : '') + '" data-id="' + p.id + '">' +
+      '<div class="shop-thumb">' +
+        (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">' : '') +
+        (p.isNew ? '<span class="shop-new">' + t('NEW','NUEVO') + '</span>' : '') +
+        '<span class="shop-dur">' + esc(p.dur) + '</span>' +
+      '</div>' +
+      '<div class="shop-info">' +
+        '<div class="shop-row"><span class="shop-name">' + esc(p.name) + '</span><span class="shop-price">' + esc(priceOf(p)) + '</span></div>' +
+        '<div class="shop-btns">' +
+          '<button type="button" class="shop-prev" data-id="' + p.id + '" aria-label="' + t('Preview','Ver') + ' ' + esc(p.name) + '">' + t('PREVIEW','VER') + '</button>' +
+          '<a class="shop-buy" href="' + esc(buyUrl(p)) + '" target="_blank" rel="noopener" data-id="' + p.id + '">' + t('BUY','COMPRAR') + ' <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+  moreWrap.style.display = L.length > shown ? '' : 'none';
+}
+
+grid.addEventListener('click', e=>{
+  const buy = e.target.closest('.shop-buy');
+  if(buy){ track('InitiateCheckout', items.find(p => p.id == buy.dataset.id)); return; }
+  const btn = e.target.closest('.shop-prev');
+  if(!btn) return;
+  const p = items.find(x => x.id == btn.dataset.id);
+  if(!p) return;
+  track('ViewContent', p);
+  if(isPhone()){
+    sel = p; render(); renderHero(); stopInline();
+    openModal(p);
+  } else {
+    sel = p; stopInline(); render(); renderHero();
+    const top = media.closest('.shop-hero').getBoundingClientRect().top;
+    const navH = document.querySelector('nav').offsetHeight;
+    if(top < navH) window.scrollTo({ top: window.scrollY + top - navH - 16, behavior:'smooth' });
+    playInline();
+  }
+});
+document.getElementById('shopMore').addEventListener('click', ()=>{ shown += PAGE_SIZE; render(); });
+document.getElementById('shopHeroBuy').addEventListener('click', ()=> track('InitiateCheckout', sel));
+document.getElementById('vModalBuy').addEventListener('click', ()=> track('InitiateCheckout', sel));
+
+/* ── Vimeo ── */
+function vimeoEmbed(url, auto){
+  if(!url) return null;
+  const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-z0-9]+))?/i);
+  if(!m) return null;
+  const h = m[2] || (url.match(/[?&]h=([a-z0-9]+)/i) || [])[1];
+  /* If a music set is playing, the video starts muted; turning its sound on pauses the set */
+  const quiet = auto === 'muted' || HOLO.player.isPlaying();
+  return 'https://player.vimeo.com/video/' + m[1] + '?api=1&' + (auto ? 'autoplay=1&' : '') + (quiet ? 'muted=1&' : '') +
+         'color=00e5ff&title=0&byline=0&portrait=0' + (h ? '&h=' + h : '');
+}
+function stopInline(){
+  const f = media.querySelector('.shop-player'); if(f) f.remove();
+  media.classList.remove('playing');
+}
+function playInline(){
+  /* On phones the browser blocks sound on autoplay: the viewer taps Vimeo's own play button (sound on) */
+  const src = vimeoEmbed(sel.vimeo, !(TOUCH || isPhone()));
+  if(!src) return;
+  stopInline();
+  const f = document.createElement('iframe');
+  f.className = 'shop-player';
+  f.allow = 'autoplay; fullscreen; picture-in-picture';
+  f.allowFullscreen = true;
+  f.src = src;
+  f.addEventListener('load', ()=>vimeoListen(f));
+  media.appendChild(f);
+  media.classList.add('playing');
+}
+document.getElementById('shopHeroPlay').addEventListener('click', ()=>{ track('ViewContent', sel); playInline(); });
+
+const vModal = document.getElementById('vModal');
+const vModalFrame = document.getElementById('vModalFrame');
+function openModal(p){
+  const src = vimeoEmbed(p.vimeo, 'muted');
+  if(!src) return;
+  vModalFrame.src = src;
+  document.getElementById('vModalName').textContent = p.name + ' · ' + priceOf(p);
+  document.getElementById('vModalBuy').href = buyUrl(p);
+  vModal.classList.add('open');
+  vModal.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  vModal.classList.remove('open');
+  vModal.setAttribute('aria-hidden','true');
+  vModalFrame.src = '';
+  document.body.style.overflow = '';
+  document.body.classList.remove('hovering');
+}
+vModalFrame.addEventListener('load', ()=>vimeoListen(vModalFrame));
+document.getElementById('vModalClose').addEventListener('click', closeModal);
+vModal.addEventListener('click', e=>{ if(e.target === vModal) closeModal(); });
+P.on(document,'keydown', e=>{ if(e.key === 'Escape' && vModal.classList.contains('open')) closeModal(); });
+P.later(()=>{ document.body.style.overflow = ''; });
+
+/* Vimeo tells us when its sound is turned on: the music set pauses */
+function vimeoListen(f){
+  try{ f.contentWindow.postMessage(JSON.stringify({method:'addEventListener',value:'volumechange'}),'https://player.vimeo.com'); }catch(e){}
+}
+function frames(){ return [media.querySelector('.shop-player'), vModal.classList.contains('open') ? vModalFrame : null].filter(Boolean); }
+P.on(window,'message', function(e){
+  if(e.origin !== 'https://player.vimeo.com') return;
+  let d = e.data;
+  if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(x){ return; } }
+  if(!d) return;
+  if(d.event === 'ready') frames().forEach(vimeoListen);
+  if(d.event === 'volumechange' && d.data && d.data.volume > 0 && !d.data.muted && Date.now() > quietUntil) HOLO.player.pauseAll();
+});
+/* The set starts again while a video plays: the video goes silent */
+let quietUntil = 0;
+P.on(document,'holo:play', function(){
+  const fs = frames();
+  if(fs.length){ quietUntil = Date.now() + 1500; fs.forEach(f=>{ try{ f.contentWindow.postMessage(JSON.stringify({method:'setVolume',value:0}),'https://player.vimeo.com'); }catch(e){} }); }
+});
+
+/* Picture (if none set) + duration pulled from Vimeo */
+items.forEach(p=>{
+  if(!p.vimeo) return;
+  fetch('https://vimeo.com/api/oembed.json?width=1280&url=' + encodeURIComponent(p.vimeo))
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d=>{
+      if(!P.alive) return;
+      if(d.duration) p.dur = String(Math.floor(d.duration/60)).padStart(2,'0') + ':' + String(d.duration%60).padStart(2,'0');
+      if(!p.thumb && d.thumbnail_url) p.thumb = d.thumbnail_url;
+      render(); renderHero();
+    })
+    .catch(()=>{});
+});
+
+/* Language: cards and panel are redrawn in the chosen language */
+P.lang(()=>{ render(); renderHero(); });
+render(); renderHero();
+
+});
+</script>
+</body>
+</html>

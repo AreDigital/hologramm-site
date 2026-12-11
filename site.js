@@ -254,7 +254,7 @@ html.has-fbar body{padding-bottom:72px}
   }
 
   /* ════════ PAGE CHANGES WITHOUT RELOADING ════════ */
-  const ROUTES = ['/', '/presskit', '/signals'];
+  const ROUTES = ['/', '/presskit', '/signals', '/shop'];
   function norm(p){
     p = (p || '/').replace(/\/index\.html$/, '/').replace(/\.html$/, '');
     if(p.length > 1) p = p.replace(/\/+$/, '');

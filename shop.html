@@ -272,6 +272,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   color:var(--cyan); font-family:var(--font-mono); font-size:.9rem; cursor:none;
 }
 .vmodal-buy { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:#030d11; border-top:1px solid var(--border-thin); }
+.vmodal-info { display:none; }
 .vmodal-name { font-size:.66rem; letter-spacing:.14em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 /* ── Reveal ── */
@@ -331,6 +332,12 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   .shop-more { width:100%; font-size:.56rem; letter-spacing:.24em; }
   .vmodal { padding:12px; }
   .vmodal-close { top:-44px; }
+  /* Phones: no big panel on top; the video window carries the full info */
+  .shop-hero { display:none; }
+  .vmodal { overflow-y:auto; align-items:flex-start; padding-top:64px; }
+  .vmodal-box { margin:auto 0; }
+  .vmodal-info { display:flex; flex-direction:column; gap:12px; padding:12px; background:#030d11; }
+  .vmodal-info .shop-hero-desc { margin:0; }
   .sec-title { font-size:clamp(.9rem,4vw,1.3rem); letter-spacing:.15em; }
   .sec-sub { font-size:.78rem; }
   .sec-head { padding-top:24px; }
@@ -484,6 +491,10 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
       <iframe id="vModalFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
     </div>
     <div class="shop-vers vmodal-vers" id="vModalVers"></div>
+    <div class="vmodal-info">
+      <p class="shop-hero-desc" id="vModalDesc"></p>
+      <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span>SEAMLESS LOOP</span><span id="vModalDur"></span></div>
+    </div>
     <div class="vmodal-buy">
       <span class="vmodal-name" id="vModalName"></span>
       <a class="shop-hero-buy" id="vModalBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
@@ -680,6 +691,8 @@ function openModal(p){
   vModalFrame.src = src;
   renderVers(document.getElementById('vModalVers'), p, ()=>{ openModal(p); renderHero(); });
   document.getElementById('vModalName').textContent = p.name + ' · ' + priceOf(p);
+  document.getElementById('vModalDesc').textContent = descOf(p);
+  const md = document.getElementById('vModalDur'); md.textContent = p.dur; md.style.display = p.dur ? '' : 'none';
   document.getElementById('vModalBuy').href = buyUrl(p);
   vModal.classList.add('open');
   vModal.setAttribute('aria-hidden','false');

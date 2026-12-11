@@ -125,7 +125,7 @@ html.has-fbar body{padding-bottom:72px}
   });
   (function trackRing(){ rx+=(cx-rx)*.11; ry+=(cy-ry)*.11; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(trackRing); })();
   /* bigger cursor over anything clickable (works for content added later too) */
-  const HOVER = 'button,a,.signal-card,.connect-item,.play-circle,.signal-play,.carousel-arrow,.join-consent,.rider-download,.social-item,.sig-arrow,.bio-pdf';
+  const HOVER = 'button,a,.signal-card,.shop-card,.connect-item,.play-circle,.signal-play,.carousel-arrow,.join-consent,.rider-download,.social-item,.sig-arrow,.bio-pdf';
   if(!TOUCH) document.addEventListener('mouseover', e=>{
     document.body.classList.toggle('hovering', !!(e.target.closest && e.target.closest(HOVER)));
   });

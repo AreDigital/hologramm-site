@@ -212,7 +212,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 
 /* Cards */
 .shop-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:16px; }
-.shop-card { border:1px solid var(--border-thin); background:#030d11; display:flex; flex-direction:column; transition:border-color .3s, box-shadow .3s; }
+.shop-card { cursor:none; border:1px solid var(--border-thin); background:#030d11; display:flex; flex-direction:column; transition:border-color .3s, box-shadow .3s; }
 .shop-card:hover { border-color:var(--cyan-mid); }
 .shop-card.active { border-color:var(--cyan); box-shadow:0 0 18px rgba(0,229,255,0.38), inset 0 0 12px rgba(0,229,255,0.1); }
 .shop-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:linear-gradient(135deg,#041216 0%,#061a1f 60%,#040e11 100%); }
@@ -502,6 +502,7 @@ HOLO.page(function(P){
    vimeo:   Vimeo link of the preview video
    gumroad: Gumroad product link (the page adds ?wanted=true by itself → goes straight to payment)
    price:   e.g. '$5'   ·   style: particles / geometric / glitch / lines (used by the filters)
+   dur:     optional real length of the loop, e.g. '00:15' (if empty, the preview video's length is used)
    isNew:   true shows the NEW tag   ·   thumb: optional picture (if empty, Vimeo's picture is used)
    en / es: short description in each language
    versions: optional, for a loop sold with several versions → buttons to switch the preview
@@ -511,7 +512,7 @@ const PRODUCTS = [
   { name:'ALTER EGO', vimeo:'https://vimeo.com/1235620271', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/02_iljp3e.png', en:'', es:'' },
   { name:'FRACTURE',  vimeo:'https://vimeo.com/1235620273', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936604/03_draadu.png', en:'', es:'' },
   { name:'PHANTOM',   vimeo:'https://vimeo.com/1235620272', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/04_cxmmnu.png', en:'', es:'' },
-  { name:'AFTERWALK', vimeo:'https://vimeo.com/1254485065', gumroad:'https://hologramm.gumroad.com/l/afterwalk', price:'$12', style:'', isNew:true, thumb:'',
+  { name:'AFTERWALK', vimeo:'https://vimeo.com/1254485065', gumroad:'https://hologramm.gumroad.com/l/afterwalk', price:'$12', style:'', isNew:true, thumb:'', dur:'00:15',
     versions:[ { label:'GOLD', vimeo:'https://vimeo.com/1254485065' }, { label:'MONO', vimeo:'https://vimeo.com/1254489918' } ],
     en:'A zombie figure drags itself forward with a persistence trail. Two versions included: GOLD and MONO.',
     es:'Una figura zombi avanza arrastrándose con una estela de persistencia. Incluye dos versiones: GOLD y MONO.' }
@@ -527,7 +528,7 @@ const STYLES = [
   { id:'lines',     en:'LINES',     es:'LINES' }
 ];
 
-const items = PRODUCTS.map((p,i)=>Object.assign({ id:i, dur:'' }, p)).reverse();   /* newest first */
+const items = PRODUCTS.map((p,i)=>Object.assign({ id:i, dur:'' }, p, { fixedDur: !!p.dur })).reverse();   /* newest first */
 let filter = 'all', shown = PAGE_SIZE, sel = items[0];
 
 const grid = document.getElementById('shopGrid');
@@ -619,7 +620,8 @@ function render(){
 grid.addEventListener('click', e=>{
   const buy = e.target.closest('.shop-buy');
   if(buy){ track('InitiateCheckout', items.find(p => p.id == buy.dataset.id)); return; }
-  const btn = e.target.closest('.shop-prev');
+  /* PREVIEW button or anywhere on the card */
+  const btn = e.target.closest('.shop-prev') || e.target.closest('.shop-card');
   if(!btn) return;
   const p = items.find(x => x.id == btn.dataset.id);
   if(!p) return;
@@ -723,7 +725,7 @@ items.forEach(p=>{
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(d=>{
       if(!P.alive) return;
-      if(d.duration) p.dur = String(Math.floor(d.duration/60)).padStart(2,'0') + ':' + String(d.duration%60).padStart(2,'0');
+      if(d.duration && !p.fixedDur) p.dur = String(Math.floor(d.duration/60)).padStart(2,'0') + ':' + String(d.duration%60).padStart(2,'0');
       if(!p.thumb && d.thumbnail_url) p.thumb = d.thumbnail_url;
       render(); renderHero();
     })

@@ -6,8 +6,8 @@
 <link rel="icon" href="https://res.cloudinary.com/djjz6wmfz/image/upload/v1779607464/favicon_holo2_tdq0ef.jpg" type="image/jpeg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#020608">
-<title>HOLOGRAMM Shop | 4K Visual Loops for VJ</title>
-<meta name="description" content="Visual loops for VJ by HOLOGRAMM: 4K audiovisual pieces from Medellín, Colombia. Preview each loop and download it through Gumroad.">
+<title>HOLOGRAMM Shop | 2K Visual Loops for VJ</title>
+<meta name="description" content="Visual loops for VJ by HOLOGRAMM: 2K audiovisual pieces from Medellín, Colombia. Preview each loop and download it through Gumroad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -429,7 +429,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
         <div class="shop-kicker">VISUAL LOOP</div>
         <h2 class="shop-hero-name" id="shopHeroName"></h2>
         <p class="shop-hero-desc" id="shopHeroDesc"></p>
-        <div class="shop-tags"><span>4K</span><span>MP4</span><span>SEAMLESS LOOP</span><span id="shopHeroTagDur"></span></div>
+        <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span>SEAMLESS LOOP</span><span id="shopHeroTagDur"></span></div>
         <div class="shop-buyrow">
           <div class="shop-hero-price" id="shopHeroPrice"></div>
           <a class="shop-hero-buy" id="shopHeroBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
@@ -492,10 +492,12 @@ HOLO.page(function(P){
    en / es: short description in each language
 ════════════════════════════════════ */
 const PRODUCTS = [
-  { name:'BLOOM',     vimeo:'https://vimeo.com/1235620274', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/01_chfnpc.png', en:'', es:'' },
   { name:'ALTER EGO', vimeo:'https://vimeo.com/1235620271', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/02_iljp3e.png', en:'', es:'' },
   { name:'FRACTURE',  vimeo:'https://vimeo.com/1235620273', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936604/03_draadu.png', en:'', es:'' },
-  { name:'PHANTOM',   vimeo:'https://vimeo.com/1235620272', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/04_cxmmnu.png', en:'', es:'' }
+  { name:'PHANTOM',   vimeo:'https://vimeo.com/1235620272', gumroad:'', price:'', style:'', isNew:false, thumb:'https://res.cloudinary.com/djjz6wmfz/image/upload/v1791936603/04_cxmmnu.png', en:'', es:'' },
+  { name:'AFTERWALK', vimeo:'https://vimeo.com/1254485065', gumroad:'https://hologramm.gumroad.com/l/afterwalk', price:'$12', style:'', isNew:true, thumb:'',
+    en:'A zombie figure drags itself forward with a persistence trail. Two versions included: GOLD and MONO.',
+    es:'Una figura zombi avanza arrastrándose con una estela de persistencia. Incluye dos versiones: GOLD y MONO.' }
 ];
 const SHOP_HOME   = 'https://hologramm.gumroad.com/';  /* used while a loop has no Gumroad link yet */
 const PAGE_SIZE   = 8;                                  /* cards shown at first, and added by LOAD MORE */

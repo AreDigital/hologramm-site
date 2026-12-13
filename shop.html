@@ -560,7 +560,13 @@ const isPhone = () => window.innerWidth <= 768;
 function buyUrl(p){ return p.gumroad ? p.gumroad + (p.gumroad.indexOf('?') >= 0 ? '&' : '?') + 'wanted=true' : SHOP_HOME; }
 function priceOf(p){ return p.price || '[PRICE]'; }
 function descOf(p){ return (lang === 'es' ? p.es : p.en) || '[SHORT DESCRIPTION]'; }
-function track(ev, p){ if(window.fbq) try { fbq('track', ev, { content_name:p.name, content_type:'product' }); } catch(e){} }
+function track(ev, p){ if(window.fbq) try {
+  const d = { content_name:p.name, content_type:'product', content_ids:[p.name] };
+  if(ev === 'ViewContent' && p.versions) d.version = p.versions[p.ver || 0].label;
+  const val = parseFloat(String(p.price || '').replace(/[^0-9.]/g, ''));
+  if(val > 0){ d.value = val; d.currency = 'USD'; }
+  fbq('track', ev, d);
+} catch(e){} }
 function vimeoOf(p){ return p.versions ? p.versions[p.ver || 0].vimeo : p.vimeo; }
 function thumbOf(p){ return p.versions ? (p.versions[p.ver || 0].thumb || p.thumb) : p.thumb; }
 /* Buttons GOLD / MONO …: switch the preview video of the selected loop */

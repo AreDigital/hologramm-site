@@ -189,7 +189,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 .shop-hero-name { font-family:var(--font-display); font-weight:500; font-size:1.3rem; letter-spacing:.14em; line-height:1.3; }
 .shop-hero-desc { font-size:.74rem; line-height:1.8; color:var(--white-dim); }
 .shop-tags { display:flex; flex-wrap:wrap; gap:8px; }
-.shop-tags span { border:1px solid var(--border-thin); padding:5px 10px; font-size:.56rem; letter-spacing:.16em; color:rgba(238,245,247,.75); }
+.shop-tags span { flex:1 1 0; text-align:center; white-space:nowrap; border:1px solid var(--border-thin); padding:5px 10px; font-size:.56rem; letter-spacing:.16em; color:rgba(238,245,247,.75); }
 .shop-buyrow { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:4px; flex-wrap:wrap; }
 .shop-hero-price { font-family:var(--font-display); font-size:1.15rem; }
 .shop-hero-buy {
@@ -226,7 +226,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 /* Version buttons (GOLD / MONO …) in the big panel and the phone window */
 .shop-vers { display:flex; gap:8px; flex-wrap:wrap; }
 .shop-vers:empty { display:none; }
-.shop-ver { height:34px; padding:0 16px; border:1px solid var(--border); background:transparent; color:var(--white-dim); font-family:var(--font-mono); font-size:.58rem; letter-spacing:.2em; cursor:none; transition:.2s; }
+.shop-ver { flex:1 1 0; height:34px; padding:0 16px; border:1px solid var(--border); background:transparent; color:var(--white-dim); font-family:var(--font-mono); font-size:.58rem; letter-spacing:.2em; cursor:none; transition:.2s; }
 .shop-ver:hover { border-color:var(--cyan); color:var(--cyan); }
 .shop-ver.on { background:rgba(0,229,255,.13); border-color:var(--cyan); color:var(--cyan); }
 .vmodal-vers { padding:12px 12px 0; background:#030d11; }
@@ -451,7 +451,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
         <h2 class="shop-hero-name" id="shopHeroName"></h2>
         <p class="shop-hero-desc" id="shopHeroDesc"></p>
         <div class="shop-vers" id="shopVers"></div>
-        <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span>SEAMLESS LOOP</span><span id="shopHeroTagDur"></span></div>
+        <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span id="shopHeroTagDur"></span></div>
         <div class="shop-buyrow">
           <div class="shop-hero-price" id="shopHeroPrice"></div>
           <a class="shop-hero-buy" id="shopHeroBuy" href="https://hologramm.gumroad.com/" target="_blank" rel="noopener"><span data-en="BUY NOW" data-es="COMPRAR">BUY NOW</span> <span aria-hidden="true">↗</span></a>
@@ -495,7 +495,7 @@ src="https://www.facebook.com/tr?id=2090504988296950&ev=PageView&noscript=1"
     <div class="shop-vers vmodal-vers" id="vModalVers"></div>
     <div class="vmodal-info">
       <p class="shop-hero-desc" id="vModalDesc"></p>
-      <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span>SEAMLESS LOOP</span><span id="vModalDur"></span></div>
+      <div class="shop-tags"><span>2K</span><span>MP4 + DXV</span><span id="vModalDur"></span></div>
     </div>
     <div class="vmodal-buy">
       <span class="vmodal-name" id="vModalName"></span>

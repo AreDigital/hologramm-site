@@ -827,6 +827,7 @@ nav.nav-hidden {
   nav .nav-inner { padding:14px 12px 12px; }
   .nav-logo { position:static; transform:none; margin:0; }
   .nav-logo img { width:210px !important; height:auto !important; } /* bigger logo on mobile */
+  .nav-logo { visibility:hidden; } /* home on phone: the big logo is right below; header logo is invisible but keeps its space so nothing moves */
   .nav-right { position:absolute; right:12px; top:19px; margin:0; }
   .nav-hamburger { display:none; }
   .nav-links { display:flex; flex-direction:row; justify-content:center; gap:14px; width:100%; }
@@ -836,13 +837,6 @@ nav.nav-hidden {
   nav { border-bottom:none; }
   .page-wrap { padding-top:var(--nav-h,116px); }
   #home { padding-top:18px; padding-bottom:28px; justify-content:center; min-height:calc(100svh - var(--nav-h,116px) - 8px); }
-  /* Home on phone: the big logo is right below, so no logo in the header; language button sits in the menu row.
-     #home gets the freed header height (37px) as extra top padding so the centered box does not move. */
-  .nav-logo { display:none; }
-  .nav-inner { flex-direction:row; gap:14px; }
-  .nav-links { flex:1; width:auto; justify-content:space-between; gap:0; }
-  .nav-right { position:static; margin:0; }
-  #home { padding-top:55px; }
   .hud-tl, .hud-tr, .hero-cross { display:none; } /* corner decorations now visible below the menu: hidden on mobile */
 }
 

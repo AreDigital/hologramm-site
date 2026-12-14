@@ -79,6 +79,7 @@
 }
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 html { scroll-behavior: smooth; }
+html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved: the page does not shift when it loads */
 html { font-size:112.5%; } /* global text size: 18px base on desktop */
 body {
   background: var(--bg);

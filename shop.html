@@ -239,8 +239,8 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 .shop-price { font-size:.62rem; color:var(--white-dim); white-space:nowrap; }
 .shop-btns { display:flex; gap:8px; }
 .shop-prev, .shop-buy {
-  flex:1; height:44px; display:flex; align-items:center; justify-content:center; gap:6px;
-  font-size:.56rem; letter-spacing:.18em; cursor:none;
+  flex:1; height:32px; display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:.56rem; letter-spacing:.18em; padding:0 0 0 .18em; cursor:none;
 }
 .shop-prev { background:transparent; border:1px solid var(--border); color:rgba(238,245,247,.85); transition:border-color .2s, color .2s; }
 .shop-prev:hover { border-color:var(--cyan); color:var(--cyan); }
@@ -329,7 +329,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   .shop-name { font-size:.56rem; letter-spacing:.1em; }
   .shop-price { font-size:.52rem; }
   .shop-btns { gap:6px; }
-  .shop-prev, .shop-buy { font-size:.5rem; letter-spacing:.1em; }
+  .shop-prev, .shop-buy { height:28px; font-size:.5rem; letter-spacing:.1em; padding-left:.1em; }
   .shop-more-wrap { margin-top:16px; }
   .shop-more { width:100%; font-size:.56rem; letter-spacing:.24em; }
   .vmodal { padding:12px; }
@@ -646,7 +646,7 @@ function render(){
         '<div class="shop-row"><span class="shop-name">' + esc(p.name) + '</span><span class="shop-price">' + esc(priceOf(p)) + '</span></div>' +
         '<div class="shop-btns">' +
           '<button type="button" class="shop-prev" data-id="' + p.id + '" aria-label="' + t('Preview','Ver') + ' ' + esc(p.name) + '">' + t('PREVIEW','VER') + '</button>' +
-          '<a class="shop-buy" href="' + esc(buyUrl(p)) + '" target="_blank" rel="noopener" data-id="' + p.id + '">' + t('BUY','COMPRAR') + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="shop-buy" href="' + esc(buyUrl(p)) + '" target="_blank" rel="noopener" data-id="' + p.id + '">' + t('BUY','COMPRAR') + '</a>' +
         '</div>' +
       '</div>' +
     '</div>'

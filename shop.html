@@ -516,6 +516,7 @@ HOLO.page(function(P){
    gumroad: Gumroad product link (the page adds ?wanted=true by itself → goes straight to payment)
    price:   e.g. '$5'   ·   style: particles / geometric / glitch / lines (used by the filters)
    dur:     optional real length of the loop, e.g. '00:15' (if empty, the preview video's length is used)
+   pin:     true → this loop always shows first (and in the big panel)
    isNew:   true shows the NEW tag   ·   thumb: optional picture (if empty, Vimeo's picture is used)
    en / es: short description in each language
    versions: optional, for a loop sold with several versions → buttons to switch the preview
@@ -526,7 +527,7 @@ const PRODUCTS = [
     versions:[ { label:'GOLD', vimeo:'https://vimeo.com/1254485065' }, { label:'MONO', vimeo:'https://vimeo.com/1254489918' } ],
     en:'A zombie figure drags itself forward with a persistence trail. Two versions included: GOLD and MONO.',
     es:'Una figura zombi avanza arrastrándose con una estela de persistencia. Incluye dos versiones: GOLD y MONO.' },
-  { name:'CAT PROWL', ver:1, vimeo:'https://vimeo.com/1254755757', gumroad:'https://hologramm.gumroad.com/l/catprowl', price:'$18', style:'', isNew:true, thumb:'', dur:'00:15',
+  { name:'CAT PROWL', pin:true, ver:1, vimeo:'https://vimeo.com/1254755757', gumroad:'https://hologramm.gumroad.com/l/catprowl', price:'$18', style:'', isNew:true, thumb:'', dur:'00:15',
     versions:[ { label:'NEON', vimeo:'https://vimeo.com/1254755755' }, { label:'VIOLET', vimeo:'https://vimeo.com/1254755757' },
                { label:'MONO', vimeo:'https://vimeo.com/1254755754' }, { label:'LIQUID', vimeo:'https://vimeo.com/1254755756' } ],
     en:'A cat walks across the frame, drawn only by its outline and a trail of echo lines. Four versions included: VIOLET, MONO, NEON and LIQUID.',
@@ -560,6 +561,7 @@ const STYLES = [
 ];
 
 const items = PRODUCTS.map((p,i)=>Object.assign({ id:i, dur:'' }, p, { fixedDur: !!p.dur })).reverse();   /* newest first */
+items.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));   /* pin:true → that loop always goes first (the sort keeps the rest in order) */
 let filter = 'all', shown = PAGE_SIZE, sel = items[0];
 
 const grid = document.getElementById('shopGrid');

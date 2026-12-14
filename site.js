@@ -102,6 +102,23 @@ html.has-fbar body{padding-bottom:72px}
   let W, H;
   const mouse = { x:-9999, y:-9999 };
   const CDIST = 145, MREP = 130;
+  const PUSH = TOUCH ? 3 : 1; /* phones: a finger pushes the dots harder (the screen is small) */
+  /* Phones: the dots follow the finger the whole time it is on the screen, also while scrolling
+     (touch events keep arriving during a scroll; mouse/pointer events do not) */
+  if(TOUCH){
+    let down = false, sx = 0, sy = 0, s0 = 0, lastMove = 0;
+    const fin = e=>{ const t = e.touches && e.touches[0]; if(t){ mouse.x = t.clientX; mouse.y = t.clientY; lastMove = performance.now(); } };
+    const off = ()=>{ down = false; mouse.x = -9999; mouse.y = -9999; };
+    window.addEventListener('touchstart', e=>{ const t = e.touches[0]; if(t){ down = true; sx = t.clientX; sy = t.clientY; s0 = window.scrollY; } fin(e); }, { passive:true });
+    window.addEventListener('touchmove', fin, { passive:true });
+    window.addEventListener('touchend', off, { passive:true });
+    window.addEventListener('touchcancel', off, { passive:true });
+    /* some phones stop sending finger moves once the page starts scrolling: then the finger is
+       placed from how far the page has moved (the page follows the finger 1:1 while dragging) */
+    window.addEventListener('scroll', ()=>{
+      if(down && performance.now() - lastMove > 60){ mouse.x = sx; mouse.y = sy - (window.scrollY - s0); }
+    }, { passive:true });
+  }
   const pts = [];
   /* 210 dots on phones (as before); more on big screens so the field is as dense there (max 600) */
   function targetN(){ return Math.max(210, Math.min(600, Math.round(W*H/3600))); }
@@ -123,7 +140,7 @@ html.has-fbar body{padding-bottom:72px}
     }
     pts.forEach(p=>{
       const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<MREP){ const f=(1-d/MREP)*.022; p.vx+=(dx/d)*f*W*.006; p.vy+=(dy/d)*f*H*.006; }
+      if(d<MREP){ const f=(1-d/MREP)*.022*PUSH; p.vx+=(dx/d)*f*W*.006; p.vy+=(dy/d)*f*H*.006; }
       p.vx*=.982; p.vy*=.982;
       p.x+=p.vx; p.y+=p.vy;
       if(p.x<0||p.x>W) p.vx*=-1;
@@ -140,7 +157,7 @@ html.has-fbar body{padding-bottom:72px}
   const cur=document.getElementById('cursor'), ring=document.getElementById('cursor-ring'), glow=document.getElementById('cursor-glow');
   let cx=0,cy=0,rx=0,ry=0;
   window.addEventListener('mousemove',e=>{
-    cx=e.clientX; cy=e.clientY; mouse.x=cx; mouse.y=cy;
+    cx=e.clientX; cy=e.clientY; if(!TOUCH){ mouse.x=cx; mouse.y=cy; } /* on phones the finger events above drive the dots; the fake mouse move after a tap would leave them pushed away */
     cur.style.left=cx+'px'; cur.style.top=cy+'px';
     glow.style.left=cx+'px'; glow.style.top=cy+'px';
   });

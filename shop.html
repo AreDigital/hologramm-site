@@ -374,7 +374,11 @@ html { background:#020608; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
 /* First block starts right below the menu, same as the home page (phone and PC) */
-.page-wrap { padding-top:var(--nav-h,62px); }
+@media(min-width:769px){
+  nav { border-bottom:1px solid var(--border-thin); } /* menu line as bright as on the home page */
+  .nav-logo { margin-left:16px; } /* logo and menu links in the same spot as Home and Presskit */
+  .page-wrap { padding-top:calc(var(--nav-h,62px) - 1px); } /* block's top edge hides under the menu line, like the home frame */
+}
 @media(max-width:768px){ nav { border-bottom:none; } .page-wrap { padding-top:var(--nav-h,116px); } }
 </style>
 <link rel="canonical" href="https://hologramm.live/shop">

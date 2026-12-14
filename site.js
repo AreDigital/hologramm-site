@@ -10,14 +10,16 @@
 const TOUCH = !window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 if(TOUCH) document.documentElement.classList.add('touch');
 
-/* Language: browser language by default (English if not Spanish); the choice is remembered.
-   Menu and section titles stay in English. */
+/* Language: browser language by default (Spanish, French, otherwise English); the choice is remembered.
+   Menu and section titles stay in English. A text with no French version shows in English. */
 const LANG_KEY = 'hologrammLang';
+const LANG_LIST = ['es','en','fr'];
 let lang = (function(){
-  try { const s = localStorage.getItem(LANG_KEY); if(s === 'en' || s === 'es') return s; } catch(e){}
-  return (navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  try { const s = localStorage.getItem(LANG_KEY); if(LANG_LIST.indexOf(s) > -1) return s; } catch(e){}
+  const n = (navigator.language || 'en').toLowerCase();
+  return n.indexOf('es') === 0 ? 'es' : (n.indexOf('fr') === 0 ? 'fr' : 'en');
 })();
-function t(en, es){ return lang === 'es' ? es : en; }
+function t(en, es, fr){ return lang === 'es' ? es : (lang === 'fr' && fr != null ? fr : en); }
 function applyLang(){ HOLO.applyLang(); }
 
 const HOLO = (function(){
@@ -76,6 +78,19 @@ html.has-fbar body{padding-bottom:72px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 `;
   document.head.appendChild(css);
+  const langCss = document.createElement('style');
+  langCss.setAttribute('data-keep','');
+  langCss.textContent = `
+.lang-wrap{position:relative;display:inline-flex}
+.lang-btn{display:inline-flex;align-items:center;gap:6px}
+.lang-chev{width:8px;height:5px;flex:0 0 auto;transition:transform .2s}
+.lang-wrap.open .lang-chev{transform:rotate(180deg)}
+.lang-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:100%;background:rgba(2,6,8,.98);border:1px solid var(--border);z-index:300}
+.lang-wrap.open .lang-menu{display:block}
+.lang-opt{display:block;width:100%;background:transparent;border:0;color:#d8e8ec;font-family:var(--font-mono,monospace);font-size:.55rem;letter-spacing:.2em;padding:9px 14px;text-align:center;cursor:none}
+.lang-opt:hover,.lang-opt:focus-visible{background:rgba(0,229,255,.14);color:var(--cyan);outline:none}
+@media(max-width:768px){.lang-menu{min-width:0;width:34px}.lang-opt{padding:9px 0;letter-spacing:.1em}}`;
+  document.head.appendChild(langCss);
 
   /* elements that stay on screen while pages change */
   const KEEP = 'canvas#field,#cursor,#cursor-ring,#cursor-glow,nav,script,noscript,#fbar,#sc-engine';
@@ -167,18 +182,33 @@ html.has-fbar body{padding-bottom:72px}
 
   /* ════════ LANGUAGE BUTTON ════════ */
   const langBtn = document.getElementById('langBtn');
-  langBtn.addEventListener('click', ()=>{
-    lang = lang === 'es' ? 'en' : 'es';
-    try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
-    doLang();
+  const langWrap = document.createElement('div'); langWrap.className = 'lang-wrap';
+  const langMenu = document.createElement('div'); langMenu.className = 'lang-menu'; langMenu.setAttribute('role','menu');
+  langBtn.parentNode.insertBefore(langWrap, langBtn);
+  langWrap.appendChild(langBtn); langWrap.appendChild(langMenu);
+  langBtn.setAttribute('aria-haspopup','true'); langBtn.setAttribute('aria-expanded','false');
+  langBtn.innerHTML = '<span class="lang-cur"></span><svg class="lang-chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  function langOpen(on){ langWrap.classList.toggle('open', on); langBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  langBtn.addEventListener('click', e=>{ e.stopPropagation(); langOpen(!langWrap.classList.contains('open')); });
+  langMenu.addEventListener('click', e=>{
+    const o = e.target.closest('.lang-opt'); if(!o) return;
+    lang = o.dataset.l;
+    try { localStorage.setItem(LANG_KEY, lang); } catch(x){}
+    langOpen(false); doLang();
   });
+  document.addEventListener('click', e=>{ if(!langWrap.contains(e.target)) langOpen(false); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape') langOpen(false); });
+  function drawLangMenu(){
+    langBtn.querySelector('.lang-cur').textContent = lang.toUpperCase();
+    langMenu.innerHTML = LANG_LIST.filter(l=>l !== lang).map(l=>'<button type="button" class="lang-opt" role="menuitem" data-l="'+l+'" lang="'+l+'">'+l.toUpperCase()+'</button>').join('');
+  }
   function doLang(){
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-en][data-es]').forEach(el=>{
       if(el.closest('nav, .sec-title, .presskit-title, .section-index')) return;
-      el.textContent = lang === 'es' ? el.dataset.es : el.dataset.en;
+      el.textContent = el.dataset[lang] || el.dataset.en;
     });
-    langBtn.textContent = lang === 'es' ? 'EN' : 'ES';
+    drawLangMenu();
     if(page) page.langs.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } });
     Player.lang();
   }
@@ -452,10 +482,10 @@ html.has-fbar body{padding-bottom:72px}
     function hideBar(){bar.classList.remove('show');document.documentElement.classList.remove('has-fbar');}
     function cardClass(st){ if(st.ui) st.ui.card.classList.toggle('playing',st.playing); }
     function setLabel(st){
-      const es=lang==='es';
-      if(st&&st.ui) st.ui.play.setAttribute('aria-label',st.playing?(es?'Pausar':'Pause'):(es?'Reproducir':'Play'));
-      fb.play.setAttribute('aria-label',(current&&current.playing)?(es?'Pausar':'Pause'):(es?'Reproducir':'Play'));
-      fb.x.setAttribute('aria-label',es?'Cerrar':'Close');
+      const pause=t('Pause','Pausar','Mettre en pause'), play=t('Play','Reproducir','Lire');
+      if(st&&st.ui) st.ui.play.setAttribute('aria-label',st.playing?pause:play);
+      fb.play.setAttribute('aria-label',(current&&current.playing)?pause:play);
+      fb.x.setAttribute('aria-label',t('Close','Cerrar','Fermer'));
     }
 
     /* If Safari refuses to start the hidden player, the original SoundCloud player is shown under the card.

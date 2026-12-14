@@ -602,6 +602,8 @@ nav.nav-hidden {
 }
 .media-dots { display:flex; justify-content:center; gap:8px; padding:0; margin-top:-14px; margin-bottom:24px; }
 .media-dot { width:20px; height:1px; background:var(--border); transition:background .2s; cursor:none; }
+/* VISUAL shows 4 fixed example videos: no dashes, no arrows */
+.media-dots, .media-arrow { display:none; }
 .media-dot.active { background:var(--cyan); }
 
 /* Active card highlight */
@@ -652,7 +654,7 @@ nav.nav-hidden {
 .nw { white-space:nowrap; }
 .join-inner { padding: 0 40px 48px; max-width:860px; margin:0 auto; }
 /* VISUAL and JOIN THE SIGNAL: same space at the bottom as SOUND */
-#visual .view-all-link { padding-bottom:48px; }
+#visual .view-all-link { padding-top:28px; padding-bottom:48px; margin-top:12px; } /* same gaps as the SoundCloud link */
 #join .join-inner { padding-bottom:48px; }
 #join .join-status:empty { display:none; } /* the message line only takes space when there is a message */
 .join-form { display:flex; flex-direction:column; gap:14px; }

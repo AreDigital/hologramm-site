@@ -101,12 +101,18 @@ html.has-fbar body{padding-bottom:72px}
   const ctx = canvas.getContext('2d');
   let W, H;
   const mouse = { x:-9999, y:-9999 };
-  const N = 210, CDIST = 145, MREP = 130;
+  const CDIST = 145, MREP = 130;
   const pts = [];
-  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-  resize();
+  /* 210 dots on phones (as before); more on big screens so the field is as dense there (max 600) */
+  function targetN(){ return Math.max(210, Math.min(600, Math.round(W*H/3600))); }
+  function resize(){
+    W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
+    const n = targetN();
+    while(pts.length < n) pts.push(mkPt());
+    if(pts.length > n) pts.length = n;
+  }
   function mkPt(){ return { x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*1.3+.4, o:Math.random()*.5+.28 }; }
-  for(let i=0;i<N;i++) pts.push(mkPt());
+  resize();
   function loop(){
     ctx.clearRect(0,0,W,H);
     for(let i=0;i<pts.length;i++){

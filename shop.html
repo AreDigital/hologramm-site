@@ -221,7 +221,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
 .shop-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:linear-gradient(135deg,#041216 0%,#061a1f 60%,#040e11 100%); }
 .shop-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.85; transition:opacity .3s, transform .4s; }
 .shop-card:hover .shop-thumb img { opacity:1; transform:scale(1.04); }
-.shop-badges { position:absolute; left:8px; top:8px; z-index:2; display:flex; gap:6px; }
+.shop-badges { position:absolute; left:12px; top:8px; z-index:2; display:flex; gap:6px; }
 .shop-new { background:var(--cyan); color:var(--bg); font-size:.5rem; letter-spacing:.16em; padding:2px 6px; }
 .shop-vbadge { background:rgba(2,6,8,.75); border:1px solid var(--cyan); color:var(--cyan); font-size:.5rem; letter-spacing:.16em; padding:1px 6px; }
 /* Version buttons (GOLD / MONO …) in the big panel and the phone window */
@@ -325,6 +325,7 @@ nav.nav-hidden { transform:translateY(-100%); opacity:0; pointer-events:none; }
   .shop-chip { flex:0 0 auto; font-size:.5rem; letter-spacing:.12em; padding:0 12px; }
   .shop-ver { height:32px; font-size:.5rem; letter-spacing:.16em; padding:0 14px; }
   .shop-new, .shop-vbadge { font-size:.42rem; letter-spacing:.12em; }
+  .shop-badges { left:8px; } /* same left edge as the buttons below (phone padding is 8px) */
   .shop-count { font-size:.5rem; letter-spacing:.14em; }
   .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .shop-info { padding:10px 8px 8px; gap:8px; }
@@ -653,8 +654,7 @@ function render(){
     '<div class="shop-card' + (p === sel ? ' active' : '') + '" data-id="' + p.id + '">' +
       '<div class="shop-thumb">' +
         (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">' : '') +
-        ((p.isNew || p.versions) ? '<span class="shop-badges">' +
-          (p.isNew ? '<span class="shop-new">' + t('NEW','NUEVO','NOUVEAU') + '</span>' : '') +
+        (p.versions ? '<span class="shop-badges">' +
           (p.versions ? '<span class="shop-vbadge">' + p.versions.length + ' ' + t('VERSIONS','VERSIONES','VERSIONS') + '</span>' : '') +
         '</span>' : '') +
         '<span class="shop-dur">' + esc(p.dur) + '</span>' +

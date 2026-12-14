@@ -655,7 +655,9 @@ nav.nav-hidden {
 .nw { white-space:nowrap; }
 .join-inner { padding: 0 40px 48px; max-width:860px; margin:0 auto; }
 /* VISUAL and JOIN THE SIGNAL: same space at the bottom as SOUND */
-#visual .view-all-link { padding-top:28px; padding-bottom:48px; margin-top:12px; } /* same gaps as the SoundCloud link */
+/* VISUAL link: same distance as the Signals page (52px cards→text, ~50px text→frame) on PC; phone has its own rule below */
+#visual .view-all-link { padding-top:40px; padding-bottom:49px; margin-top:12px; }
+@media(min-width:769px){ #visual .signals-grid { padding-bottom:0; } } /* the 48px that was kept for the dashes under the cards */
 #join .join-inner { padding-bottom:48px; }
 #join .join-status:empty { display:none; } /* the message line only takes space when there is a message */
 .join-form { display:flex; flex-direction:column; gap:14px; }

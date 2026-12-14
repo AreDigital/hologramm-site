@@ -332,6 +332,9 @@ html.touch .nav-links a:not(.active):hover { color:rgba(238,245,247,0.7); }
 html { background:#020608; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+/* First block starts right below the menu, same as the home page (phone and PC) */
+.page-wrap { padding-top:var(--nav-h,62px); }
+@media(max-width:768px){ nav { border-bottom:none; } .page-wrap { padding-top:var(--nav-h,116px); } }
 </style>
 <link rel="canonical" href="https://hologramm.live/presskit">
 <!-- Meta Pixel Code -->

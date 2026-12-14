@@ -89,7 +89,7 @@ html.has-fbar body{padding-bottom:72px}
 .lang-wrap.open .lang-menu{display:block}
 .lang-opt{display:block;width:100%;background:transparent;border:0;color:#d8e8ec;font-family:var(--font-mono,monospace);font-size:.55rem;letter-spacing:.2em;padding:9px 14px;text-align:center;cursor:none}
 .lang-opt:hover,.lang-opt:focus-visible{background:rgba(0,229,255,.14);color:var(--cyan);outline:none}
-@media(max-width:768px){.lang-menu{left:0;right:0;min-width:0;box-sizing:border-box}.lang-opt{padding:9px 0;letter-spacing:.1em}}`;
+@media(max-width:768px){nav .nav-logo{position:relative;top:9px;left:0;right:auto;transform:none}.lang-menu{left:0;right:0;min-width:0;box-sizing:border-box}.lang-opt{padding:9px 0;letter-spacing:.1em}}`;
   document.head.appendChild(langCss);
 
   /* elements that stay on screen while pages change */
